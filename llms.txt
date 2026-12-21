@@ -1,0 +1,18 @@
+# @cmoniq/cmoniq-reqflect
+
+> Surface the governing requirements right inside your CLI, routes, and UI — and send human reviews and wording proposals straight back to reqcoon.
+
+Lightweight companion CLI, transport-agnostic HTTP handler, and `<reqflect-srq>` web component overlay that resolves requirement chains from `reqcoon` and submits human reviews and wording proposals to `reqcoon`'s records service (or durable local outbox when offline).
+
+## Documentation
+- [README](README.md): Overview, capabilities at a glance, quick start, and Cmoniq companions.
+- [Quickstart](docs/quickstart.md): 5-minute install, copy-paste agent setup prompt, CLI lookup/annotation, feedback submission, and web overlay integration.
+- [Technical Reference](docs/reference.md): Complete CLI commands and flags, HTTP routes, configuration precedence, `cmoniq-tools.json` toggle, `<reqflect-srq>` overlay API, and feedback payloads.
+
+## Core Commands
+- `reqflect lookup <ID> [--json]`
+- `reqflect annotate <ID...>`
+- `reqflect feedback <ID> --kind <requirement|alignment|proposal> ...`
+- `reqflect overlay`
+- `reqflect version`
+- `reqflect help`
