@@ -10,7 +10,7 @@
 <p align="center"><strong>Surface the governing requirements right inside your CLI, routes, and UI — and send human reviews and wording proposals straight back to reqcoon.</strong></p>
 
 <p align="center">
-  <img src="./assets/badges.svg" alt="FSL-1.1-ALv2 · Node.js >= 22 · Web Overlay · Offline Outbox" width="608" />
+  <img src="./assets/badges.svg" alt="Apache-2.0 · Node.js >= 22 · Web Overlay · Offline Outbox" width="592" />
 </p>
 
 <p align="center">
@@ -139,7 +139,7 @@ reqflect feedback SRQ-APP-001 --kind proposal --text "..." --reason "..." # 4. H
 ## License
 
 > [!NOTE]
-> Licensed under **Functional Source License 1.1 (`FSL-1.1-ALv2`)** — 100% readable source running locally on your machine, free for personal and internal work use, converting automatically to Apache-2.0 two years after each release.
+> Licensed under **Apache License 2.0 (`Apache-2.0`)** — free, local, open source software running on your machine.
 
 ---
 
