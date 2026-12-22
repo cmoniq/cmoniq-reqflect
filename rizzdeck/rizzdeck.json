@@ -66,6 +66,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "install-reqflect",
+      "license": "Apache-2.0",
+      "title": "Install reqflect",
+      "description": {
+        "base": "Install, initialize, verify, update, or uninstall @cmoniq/cmoniq-reqflect on a developer machine using non-interactive CLI commands with --json output."
+      },
+      "rizzplay": {
+        "always": false,
+        "priority": "normal",
+        "triggers": [
+          {
+            "promptMatches": "(install|setup|bootstrap|uninstall|upgrade).*\\breqflect\\b|\\breqflect\\b.*(install|init|uninstall|doctor)"
+          }
+        ],
+        "forms": {
+          "brief": "Install and verify @cmoniq/cmoniq-reqflect with --json lifecycle commands: check Node >= 22 and reqcoon, preview init, run reqflect init --yes --json, verify with reqflect doctor --json, update via reqflect update --json, and remove cleanly with reqflect uninstall [--purge] --json.",
+          "nudge": "Use reqflect init --yes --json, doctor --json, update --json, and uninstall [--purge] --json."
+        }
+      },
+      "sections": [
+        {
+          "id": "bootstrap",
+          "slices": [
+            {
+              "file": "slices/install.md"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
