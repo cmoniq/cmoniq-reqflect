@@ -1,6 +1,6 @@
 {
   "name": "@cmoniq/cmoniq-reqflect",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "In-context requirement lookup, human review, and proposal handoff",
   "license": "Apache-2.0",
   "repository": {
@@ -45,7 +45,7 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "@cmoniq/cmoniq-config": "^0.3.0",
+    "@cmoniq/cmoniq-config": "^0.4.0",
     "@cmoniq/cmoniq-logging": "^0.5.0",
     "@cmoniq/cmoniq-rizzler": "^0.2.0"
   },

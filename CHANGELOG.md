@@ -2,6 +2,21 @@
 
 All notable changes to `@cmoniq/cmoniq-reqflect` are documented in this file.
 
+## 0.3.0 - 2026-12-22
+
+### Added
+
+- Add `init`, `update`, `doctor`, and `uninstall` lifecycle commands with deterministic `--json` output.
+- Ship bundled `use-reqflect` skill delivery via `@cmoniq/cmoniq-rizzler` across lifecycle commands and ship the compiled `install-reqflect` bootstrap skill.
+
+### Changed
+
+- Relicense `@cmoniq/cmoniq-reqflect` from FSL-1.1-ALv2 to Apache-2.0, update package `homepage` to `https://cmoniq.eu/#tool-reqflect`, add thin GitHub Actions CI workflow and live npm/CI badges, and require `@cmoniq/cmoniq-config` `^0.4.0` and `@cmoniq/cmoniq-rizzler` `^0.2.0`.
+
+### Documentation
+
+- Document lifecycle commands, bundled skill delivery, aligned Clean Uninstall instructions, and an embedded architecture diagram across `README.md`, `docs/quickstart.md`, `docs/reference.md`, and `llms.txt`.
+
 ## 0.2.2 - 2026-12-22
 
 ### changed
