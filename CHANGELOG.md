@@ -2,6 +2,12 @@
 
 All notable changes to `@cmoniq/cmoniq-reqflect` are documented in this file.
 
+## 0.2.1 - 2026-12-22
+
+### fixed
+
+- resolve npm bin symlinks in isMain() and add regression test (SRQ-RFL-014)
+
 ## 0.2.0 - 2026-12-21
 
 ### Added
