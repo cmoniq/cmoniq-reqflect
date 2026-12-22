@@ -1,6 +1,6 @@
 {
   "name": "@cmoniq/cmoniq-reqflect",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "In-context requirement lookup, human review, and proposal handoff",
   "license": "FSL-1.1-ALv2",
   "repository": {
