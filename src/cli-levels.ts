@@ -115,28 +115,28 @@ export const LEVELS: LevelNode = {
   children: [
     {
       name: "init",
-      summary: "write starter config and register reqflect on the machine",
+      summary: "write starter config, register reqflect, and install bundled skills",
       usage: "[--yes] [--force] [--json]",
       flags: flagsOf("init"),
       children: [],
     },
     {
       name: "update",
-      summary: "refresh reqflect registry entry and verify config",
+      summary: "refresh reqflect registry entry, bundled skills, and verify config",
       usage: "[--json]",
       flags: flagsOf("update"),
       children: [],
     },
     {
       name: "doctor",
-      summary: "check reqflect config, tools registry entry, and reqcoon binary",
+      summary: "check reqflect config, tools registry entry, reqcoon binary, and bundled skills",
       usage: "[--json]",
       flags: flagsOf("doctor"),
       children: [],
     },
     {
       name: "uninstall",
-      summary: "unregister reqflect from the Cmoniq tools registry",
+      summary: "remove bundled skills and unregister reqflect from the Cmoniq tools registry",
       usage: "[--purge] [--json]",
       flags: flagsOf("uninstall"),
       children: [],

@@ -156,7 +156,7 @@ async function runCommand(
       printResult(
         options.json === true
           ? JSON.stringify(r, null, 2)
-          : `reqflect initialized.\n  config: ${r.configPath} (${r.configWritten ? "written" : "kept"})\n  registry: ${r.registryPath}`,
+          : `reqflect initialized.\n  config: ${r.configPath} (${r.configWritten ? "written" : "kept"})\n  registry: ${r.registryPath}\n  skills: ${r.skillsWritten.length} written`,
       )
       return 0
     }
@@ -165,7 +165,7 @@ async function runCommand(
       printResult(
         options.json === true
           ? JSON.stringify(r, null, 2)
-          : `reqflect installation is up to date.\n  config: ${r.configPath}\n  registry: ${r.registryPath}`,
+          : `reqflect installation is up to date.\n  config: ${r.configPath}\n  registry: ${r.registryPath}\n  skills: ${r.skillsWritten.length} written`,
       )
       return 0
     }
@@ -184,6 +184,7 @@ async function runCommand(
               r.registryRemoved
                 ? `  registry: removed reqflect from ${r.registryPath}`
                 : `  registry: reqflect was not registered in ${r.registryPath}`,
+              `  skills: ${r.skillsRemoved.length} removed`,
               ...r.purged.map((p) => `  purged: ${p}`),
               ...r.kept.map((p) => `  kept: ${p} (pass --purge to remove it)`),
             ].join("\n"),

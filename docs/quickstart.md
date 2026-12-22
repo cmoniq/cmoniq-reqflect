@@ -27,11 +27,11 @@ When you notice mismatched behaviour in a CLI or web app, hunting down the gover
 Requires **Node.js >= 22** and `@cmoniq/cmoniq-reqcoon` installed.
 
 ```bash
-# 1. Install globally and initialize starter config + registry entry
+# 1. Install globally and initialize starter config, registry entry, and bundled skills
 npm install -g @cmoniq/cmoniq-reqflect
 reqflect init --yes
 
-# 2. Verify config, tools registry, and reqcoon binary
+# 2. Verify config, tools registry, reqcoon binary, and bundled skills
 reqflect doctor --json
 
 # 3. Look up a requirement with its full chain
@@ -88,12 +88,10 @@ Use `injectOverlayScript(html, srqs)` from `@cmoniq/cmoniq-reqflect` to inject t
 
 Set `"enabled": false` under `tools.reqflect` in `~/.config/cmoniq/cmoniq-tools.json`. While disabled, `reqflect` writes no annotations, serves no overlay routes, and refuses feedback cleanly.
 
----
-
-## Clean Uninstall
+### Clean Uninstall
 
 ```bash
-# Unregister reqflect (keeps ~/.config/reqflect/config.json unless --purge is passed)
+# Remove bundled skills and unregister reqflect (keeps ~/.config/reqflect/config.json unless --purge is passed)
 reqflect uninstall --json
 reqflect uninstall --purge --json
 

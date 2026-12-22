@@ -15,6 +15,12 @@ import {
   reqflectConfigPath,
 } from "./config.js"
 import { resolveReqcoonBinary } from "./reqcoon.js"
+import {
+  checkReqflectSkills,
+  deliverReqflectSkills,
+  removeReqflectSkills,
+  reqflectDeckFolder,
+} from "./skills.js"
 
 /** The npm package name of reqflect. */
 export const REQFLECT_PACKAGE = "@cmoniq/cmoniq-reqflect"
@@ -27,6 +33,7 @@ export interface ReqflectInitResult {
   readonly configPath: string
   readonly configWritten: boolean
   readonly registryPath: string
+  readonly skillsWritten: readonly string[]
 }
 
 /** Outcome of `runReqflectInit`. */
@@ -41,6 +48,7 @@ export interface ReqflectUpdateResult {
   readonly tool: typeof REQFLECT_TOOL_NAME
   readonly configPath: string
   readonly registryPath: string
+  readonly skillsWritten: readonly string[]
 }
 
 /** One diagnostic check reported by `reqflect doctor`. */
@@ -68,6 +76,7 @@ export interface ReqflectUninstallResult {
   readonly tool: typeof REQFLECT_TOOL_NAME
   readonly registryPath: string
   readonly registryRemoved: boolean
+  readonly skillsRemoved: readonly string[]
   readonly kept: readonly string[]
   readonly purged: readonly string[]
 }
@@ -75,11 +84,13 @@ export interface ReqflectUninstallResult {
 function upsertReqflectRegistry(configPath: string, env: NodeJS.ProcessEnv): string {
   const registryPath = cmoniqToolsPath(env)
   const existing = readCmoniqToolsRegistry(registryPath).tools[REQFLECT_TOOL_NAME]
+  const deckDir = reqflectDeckFolder()
   upsertCmoniqToolEntry(registryPath, REQFLECT_TOOL_NAME, {
     ...existing,
     package: REQFLECT_PACKAGE,
     enabled: existing?.enabled ?? true,
     configFiles: [configPath],
+    ...(deckDir === undefined ? {} : { rizzdeck: deckDir }),
   })
   return registryPath
 }
@@ -96,7 +107,7 @@ export function runReqflectInit(options: {
   if (options.yes !== true) {
     return {
       ok: false,
-      message: `init would write ${configPath} (if absent) and register ${REQFLECT_TOOL_NAME} in ${registryPath}.`,
+      message: `init would write ${configPath} (if absent), register ${REQFLECT_TOOL_NAME} in ${registryPath}, and install bundled skills.`,
       wayOut: options.force ? "reqflect init --yes --force" : "reqflect init --yes",
     }
   }
@@ -107,19 +118,21 @@ export function runReqflectInit(options: {
     configWritten = true
   }
   upsertReqflectRegistry(configPath, env)
+  const skillsWritten = deliverReqflectSkills({ configPath, env })
   return {
     ok: true,
-    result: { command: "init", ok: true, tool: REQFLECT_TOOL_NAME, configPath, configWritten, registryPath },
+    result: { command: "init", ok: true, tool: REQFLECT_TOOL_NAME, configPath, configWritten, registryPath, skillsWritten },
   }
 }
 
-/** Validate any existing config and refresh `tools.reqflect` in the Cmoniq tools registry. */
+/** Validate any existing config, refresh `tools.reqflect`, and sync bundled skills. */
 export function runReqflectUpdate(options: { readonly env?: NodeJS.ProcessEnv } = {}): ReqflectUpdateResult {
   const env = options.env ?? process.env
   const configPath = reqflectConfigPath(env)
   readReqflectConfig(env)
   const registryPath = upsertReqflectRegistry(configPath, env)
-  return { command: "update", ok: true, tool: REQFLECT_TOOL_NAME, configPath, registryPath }
+  const skillsWritten = deliverReqflectSkills({ configPath, env })
+  return { command: "update", ok: true, tool: REQFLECT_TOOL_NAME, configPath, registryPath, skillsWritten }
 }
 
 /** Inspect reqflect config validity, tools-registry registration, and reqcoon binary availability. */
@@ -189,6 +202,8 @@ export function runReqflectDoctor(options: {
     })
   }
 
+  checks.push(checkSkillsDoctor(configPath, env))
+
   return {
     command: "doctor",
     ok: checks.every((check) => check.ok),
@@ -207,6 +222,7 @@ export function runReqflectUninstall(options: {
   const env = options.env ?? process.env
   const configPath = reqflectConfigPath(env)
   const registryPath = cmoniqToolsPath(env)
+  const skillsRemoved = removeReqflectSkills({ env }).removed
   const registryRemoved = removeCmoniqToolEntry(registryPath, REQFLECT_TOOL_NAME)
   const kept: string[] = []
   const purged: string[] = []
@@ -218,7 +234,36 @@ export function runReqflectUninstall(options: {
       kept.push(configPath)
     }
   }
-  return { command: "uninstall", ok: true, tool: REQFLECT_TOOL_NAME, registryPath, registryRemoved, kept, purged }
+  return { command: "uninstall", ok: true, tool: REQFLECT_TOOL_NAME, registryPath, registryRemoved, skillsRemoved, kept, purged }
+}
+
+function checkSkillsDoctor(configPath: string, env: NodeJS.ProcessEnv): ReqflectDoctorCheck {
+  try {
+    const report = checkReqflectSkills({ configPath, env })
+    if (report.upToDate) {
+      return { name: "skills", ok: true, detail: "installed reqflect skills are up to date" }
+    }
+    const parts: string[] = []
+    if (report.missing.length > 0) parts.push(`${report.missing.length} missing`)
+    if (report.outdated.length > 0) parts.push(`${report.outdated.length} outdated`)
+    if (report.stale.length > 0) parts.push(`${report.stale.length} stale`)
+    if (report.leftOver.length > 0) parts.push(`${report.leftOver.length} leftover`)
+    if (report.rizzplays.length > 0) parts.push(`${report.rizzplays.length} rizzplay drift`)
+    if (report.recordedMissing.length > 0) parts.push(`${report.recordedMissing.length} recorded missing`)
+    return {
+      name: "skills",
+      ok: false,
+      detail: `installed reqflect skills need refresh (${parts.join(", ")})`,
+      remediation: "reqflect update",
+    }
+  } catch (error) {
+    return {
+      name: "skills",
+      ok: false,
+      detail: `reqflect skills check failed: ${error instanceof Error ? error.message : String(error)}`,
+      remediation: "reqflect update",
+    }
+  }
 }
 
 /** Render human-readable output for `reqflect doctor`. */

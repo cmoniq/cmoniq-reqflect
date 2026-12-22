@@ -1,0 +1,1 @@
+`reqflect` is the companion CLI, transport-agnostic HTTP handler, and `<reqflect-srq>` web component overlay for `reqcoon`. It holds no requirement database of its own: it resolves `VIS → PRQ → UC → SRQ` chains directly from `reqcoon` and routes human requirement reviews, alignment reviews, and wording proposals back to `reqcoon`'s records service or durable local outbox.

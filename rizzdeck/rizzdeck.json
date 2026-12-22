@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "tool": "reqflect",
+  "version": "0.1.0",
+  "skills": [
+    {
+      "id": "use-reqflect",
+      "license": "Apache-2.0",
+      "title": "Using `reqflect`",
+      "description": {
+        "base": "Use the reqflect CLI to manage its lifecycle (init, update, doctor, uninstall), look up governing requirement chains from reqcoon, emit pipe-safe stderr annotations, submit human reviews or wording proposals, and output the web overlay script."
+      },
+      "rizzplay": {
+        "always": false,
+        "priority": "normal",
+        "triggers": [
+          {
+            "tools": [
+              "reqflect"
+            ]
+          },
+          {
+            "promptMatches": "\\breqflect\\b|reqflect-srq|X-Reqflect-Srqs|requirement\\s+overlay"
+          }
+        ],
+        "forms": {
+          "brief": "Use reqflect CLI commands (--json) to look up governing requirement chains (lookup), annotate on stderr (annotate), hand reviews and wording proposals to reqcoon (feedback), print the web overlay (overlay), and manage lifecycle with init/update/doctor/uninstall.",
+          "nudge": "Use reqflect CLI commands (--json) for requirement lookup, feedback handoff, and lifecycle operations."
+        }
+      },
+      "sections": [
+        {
+          "id": "what-it-is",
+          "heading": "What `reqflect` is",
+          "slices": [
+            {
+              "file": "slices/overview.md"
+            }
+          ]
+        },
+        {
+          "id": "lifecycle-commands",
+          "heading": "Lifecycle commands",
+          "slices": [
+            {
+              "file": "slices/lifecycle.md"
+            }
+          ]
+        },
+        {
+          "id": "reflection-commands",
+          "heading": "Lookup, annotation, feedback, and overlay",
+          "slices": [
+            {
+              "file": "slices/operations.md"
+            }
+          ]
+        },
+        {
+          "id": "configuration-and-switch",
+          "heading": "Configuration, HTTP handler, and off-switch",
+          "slices": [
+            {
+              "file": "slices/configuration.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
