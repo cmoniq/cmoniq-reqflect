@@ -37,6 +37,10 @@ export interface CliToken {
 export const USAGE = `reqflect — the requirements behind a command, a route or a part of a screen
 
 Usage:
+  reqflect init [--yes] [--force] [--json]
+  reqflect update [--json]
+  reqflect doctor [--json]
+  reqflect uninstall [--purge] [--json]
   reqflect lookup <ID...> [--json] [--root <dir>]
   reqflect annotate <ID...> [--root <dir>]
   reqflect feedback <target> --kind <requirement|alignment|proposal> [options]
@@ -68,6 +72,10 @@ const COMMON_FLAGS = ["--root", "--reqcoon-bin", "--records-url", "--records-acc
 
 /** The flags that belong to one command only, with their dashes. */
 const COMMAND_FLAGS: Readonly<Record<string, readonly string[]>> = {
+  init: ["--yes", "--force"],
+  update: [],
+  doctor: [],
+  uninstall: ["--purge"],
   lookup: [],
   annotate: [],
   feedback: ["--kind", "--status", "--reason", "--note", "--text", "--proposer"],
@@ -91,7 +99,7 @@ export const VALUE_FLAGS = [
 ]
 
 /** The flags that stand on their own — they never take the word after them. */
-const BOOLEAN_OPTIONS = ["json"]
+const BOOLEAN_OPTIONS = ["json", "yes", "force", "purge"]
 
 /** The flags of a command: the common ones and the ones of the command. */
 function flagsOf(command: string): string[] {
@@ -105,6 +113,34 @@ export const LEVELS: LevelNode = {
   usage: USAGE,
   flags: COMMON_FLAGS,
   children: [
+    {
+      name: "init",
+      summary: "write starter config and register reqflect on the machine",
+      usage: "[--yes] [--force] [--json]",
+      flags: flagsOf("init"),
+      children: [],
+    },
+    {
+      name: "update",
+      summary: "refresh reqflect registry entry and verify config",
+      usage: "[--json]",
+      flags: flagsOf("update"),
+      children: [],
+    },
+    {
+      name: "doctor",
+      summary: "check reqflect config, tools registry entry, and reqcoon binary",
+      usage: "[--json]",
+      flags: flagsOf("doctor"),
+      children: [],
+    },
+    {
+      name: "uninstall",
+      summary: "unregister reqflect from the Cmoniq tools registry",
+      usage: "[--purge] [--json]",
+      flags: flagsOf("uninstall"),
+      children: [],
+    },
     {
       name: "lookup",
       summary: "show the requirements behind the given ids",

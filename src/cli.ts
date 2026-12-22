@@ -18,6 +18,13 @@ import {
   VALUE_FLAGS,
 } from "./cli-levels.js"
 import { disabledReason, disabledWayOut, reqflectEnabled } from "./config.js"
+import {
+  renderReqflectDoctor,
+  runReqflectDoctor,
+  runReqflectInit,
+  runReqflectUninstall,
+  runReqflectUpdate,
+} from "./lifecycle.js"
 import { lookupRequirements } from "./lookup.js"
 import { CLI_FAILED, CLI_REFUSED, FEEDBACK_REFUSED, RUN_STARTED } from "./logging/events.js"
 import { closeLogger, getLogger } from "./logging/logger.js"
@@ -125,6 +132,64 @@ async function runCommand(
     typeof options["records-access-dir"] === "string" ? options["records-access-dir"] : undefined
 
   switch (command) {
+    case "init": {
+      const outcome = runReqflectInit({
+        env: process.env,
+        yes: options.yes === true,
+        force: options.force === true,
+      })
+      if (!outcome.ok) {
+        reportRefusal(
+          refusalMessage({
+            verdict: "REFUSED: reqflect init requires --yes to modify the machine.",
+            cause: outcome.message,
+            wayOut: outcome.wayOut,
+          }),
+          CLI_REFUSED,
+        )
+        if (options.json === true) {
+          printResult(JSON.stringify({ command: "init", ok: false, message: outcome.message, wayOut: outcome.wayOut }, null, 2))
+        }
+        return EXIT_FAILED
+      }
+      const r = outcome.result
+      printResult(
+        options.json === true
+          ? JSON.stringify(r, null, 2)
+          : `reqflect initialized.\n  config: ${r.configPath} (${r.configWritten ? "written" : "kept"})\n  registry: ${r.registryPath}`,
+      )
+      return 0
+    }
+    case "update": {
+      const r = runReqflectUpdate({ env: process.env })
+      printResult(
+        options.json === true
+          ? JSON.stringify(r, null, 2)
+          : `reqflect installation is up to date.\n  config: ${r.configPath}\n  registry: ${r.registryPath}`,
+      )
+      return 0
+    }
+    case "doctor": {
+      const r = runReqflectDoctor({ env: process.env, reqcoonBin })
+      printResult(options.json === true ? JSON.stringify(r, null, 2) : renderReqflectDoctor(r))
+      return r.ok ? 0 : EXIT_FAILED
+    }
+    case "uninstall": {
+      const r = runReqflectUninstall({ env: process.env, purge: options.purge === true })
+      printResult(
+        options.json === true
+          ? JSON.stringify(r, null, 2)
+          : [
+              "reqflect was uninstalled from the machine.",
+              r.registryRemoved
+                ? `  registry: removed reqflect from ${r.registryPath}`
+                : `  registry: reqflect was not registered in ${r.registryPath}`,
+              ...r.purged.map((p) => `  purged: ${p}`),
+              ...r.kept.map((p) => `  kept: ${p} (pass --purge to remove it)`),
+            ].join("\n"),
+      )
+      return 0
+    }
     case "lookup": {
       if (positional.length === 0) {
         return refuse(usageRefusal("the command lookup", "no id of a requirement was given.", "reqflect lookup --help"))

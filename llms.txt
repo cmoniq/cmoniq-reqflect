@@ -10,6 +10,10 @@ Lightweight companion CLI, transport-agnostic HTTP handler, and `<reqflect-srq>`
 - [Technical Reference](docs/reference.md): Complete CLI commands and flags, HTTP routes, configuration precedence, `cmoniq-tools.json` toggle, `<reqflect-srq>` overlay API, and feedback payloads.
 
 ## Core Commands
+- `reqflect init [--yes] [--force] [--json]`
+- `reqflect update [--json]`
+- `reqflect doctor [--json]`
+- `reqflect uninstall [--purge] [--json]`
 - `reqflect lookup <ID> [--json]`
 - `reqflect annotate <ID...>`
 - `reqflect feedback <ID> --kind <requirement|alignment|proposal> ...`

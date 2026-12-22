@@ -20,6 +20,20 @@ export {
 } from "./cli-levels.js"
 export { runCli, toolVersion } from "./cli.js"
 export {
+  REQFLECT_PACKAGE,
+  renderReqflectDoctor,
+  runReqflectDoctor,
+  runReqflectInit,
+  runReqflectUninstall,
+  runReqflectUpdate,
+  type ReqflectDoctorCheck,
+  type ReqflectDoctorResult,
+  type ReqflectInitOutcome,
+  type ReqflectInitResult,
+  type ReqflectUninstallResult,
+  type ReqflectUpdateResult,
+} from "./lifecycle.js"
+export {
   defaultRecordsAccessDir,
   disabledReason,
   disabledWayOut,

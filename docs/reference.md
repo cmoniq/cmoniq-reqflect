@@ -24,6 +24,10 @@ reqflect <command> [options]
 
 | Command | Arguments & flags | Description |
 | :--- | :--- | :--- |
+| `reqflect init` | `[--yes] [--force] [--json]` | Write starter `~/.config/reqflect/config.json` (when absent or `--force`) and register `tools.reqflect` in `cmoniq-tools.json` (refuses without `--yes`) |
+| `reqflect update` | `[--json]` | Validate config and refresh `tools.reqflect` in `cmoniq-tools.json` |
+| `reqflect doctor` | `[--json]` | Verify config validity, `tools.reqflect` registry entry, and `reqcoon` binary resolution |
+| `reqflect uninstall` | `[--purge] [--json]` | Unregister `tools.reqflect` from `cmoniq-tools.json` (`--purge` also deletes `~/.config/reqflect/config.json`) |
 | `reqflect lookup <ID>` | `[--json]` | Fetch a requirement and its full `VIS → PRQ → UC → SRQ` chain from `reqcoon` |
 | `reqflect annotate <ID...>` | — | Write governing requirement summaries to `stderr` only (keeps `stdout` pipe-safe) |
 | `reqflect feedback <ID>` | `--kind <requirement\|alignment\|proposal>` (`--status <accepted\|disputed\|fulfilled\|violated>`, `--text <text>`, `--reason <text>`) | Send a human review or wording proposal to `reqcoon`'s records service or local outbox |

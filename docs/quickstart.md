@@ -27,12 +27,12 @@ When you notice mismatched behaviour in a CLI or web app, hunting down the gover
 Requires **Node.js >= 22** and `@cmoniq/cmoniq-reqcoon` installed.
 
 ```bash
-# 1. Install globally
+# 1. Install globally and initialize starter config + registry entry
 npm install -g @cmoniq/cmoniq-reqflect
+reqflect init --yes
 
-# 2. Verify installation
-reqflect version
-reqflect help
+# 2. Verify config, tools registry, and reqcoon binary
+reqflect doctor --json
 
 # 3. Look up a requirement with its full chain
 reqflect lookup SRQ-APP-001 --json
@@ -93,6 +93,10 @@ Set `"enabled": false` under `tools.reqflect` in `~/.config/cmoniq/cmoniq-tools.
 ## Clean Uninstall
 
 ```bash
+# Unregister reqflect (keeps ~/.config/reqflect/config.json unless --purge is passed)
+reqflect uninstall --json
+reqflect uninstall --purge --json
+
 npm uninstall -g @cmoniq/cmoniq-reqflect
 ```
 
