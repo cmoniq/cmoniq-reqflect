@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url"
 import { annotate } from "./annotate.js"
 import {
   asksForUsage,
+  asksForVersion,
   commandWordOf,
   FEEDBACK_KINDS,
   LEVELS,
@@ -89,6 +90,10 @@ async function runCommand(
   if (commandWord === undefined) {
     if (asksForUsage(tokens)) {
       printResult(USAGE)
+      return 0
+    }
+    if (asksForVersion(tokens)) {
+      printResult(toolVersion())
       return 0
     }
     const unknownRootFlag = unknownFlagOf(LEVELS, tokens)

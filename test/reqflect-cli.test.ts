@@ -31,6 +31,16 @@ const LEVELS: readonly (readonly string[])[] = [
 /** The commands of the level of reqflect that the refusal has to name. */
 const COMMANDS: readonly string[] = ["lookup", "annotate", "feedback", "overlay", "version", "help"]
 
+test("reqflect prints the package version on --version and -V and exits 0", () => {
+  const expected = runCliProgram(["version"]).stdout.trim()
+  for (const flag of ["--version", "-V"]) {
+    const answer = runCliProgram([flag])
+    assert.equal(answer.code, 0, `${flag} failed: ${answer.stderr}`)
+    assert.equal(answer.stdout.trim(), expected)
+    assert.equal(answer.stderr, "")
+  }
+})
+
 test("TST-HRN-093: every level of the command line prints its own usage and does nothing else", () => {
   for (const level of LEVELS) {
     for (const option of ["--help", "-h"]) {

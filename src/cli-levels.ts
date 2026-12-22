@@ -41,7 +41,7 @@ Usage:
   reqflect annotate <ID...> [--root <dir>]
   reqflect feedback <target> --kind <requirement|alignment|proposal> [options]
   reqflect overlay
-  reqflect version
+  reqflect version | --version | -V
   reqflect help
 
 Options:
@@ -250,6 +250,11 @@ export function unknownFlagOf(level: LevelNode, tokens: readonly CliToken[]): st
  */
 export function asksForUsage(tokens: readonly CliToken[]): boolean {
   return tokens.some((token) => token.kind === "flag" && (token.text === "--help" || token.text === "-h"))
+}
+
+/** Tells whether the command line asks for the version of the tool (`--version` or `-V`). */
+export function asksForVersion(tokens: readonly CliToken[]): boolean {
+  return tokens.some((token) => token.kind === "flag" && (token.text === "--version" || token.text === "-V"))
 }
 
 /** The arguments of the command line. */
