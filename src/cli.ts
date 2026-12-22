@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs"
+import { readFileSync, realpathSync } from "node:fs"
 import { dirname, resolve } from "node:path"
-import { fileURLToPath } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 import { annotate } from "./annotate.js"
 import {
   asksForUsage,
@@ -243,10 +243,15 @@ export function toolVersion(): string {
   }
 }
 
-/** Whether this module is the program that was called. */
+/** Whether this module is the program that was called (resolving npm bin symlinks). */
 function isMain(): boolean {
   const entry = process.argv[1]
-  return typeof entry === "string" && entry.endsWith("cli.js")
+  if (typeof entry !== "string" || entry.length === 0) return false
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(entry)).href
+  } catch {
+    return false
+  }
 }
 
 if (isMain()) {

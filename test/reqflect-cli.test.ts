@@ -1,5 +1,10 @@
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
 import { test } from "node:test"
+import { fileURLToPath } from "node:url"
 import { runCliProgram } from "./fixture/cli-runner.js"
 
 /**
@@ -60,4 +65,19 @@ test("TST-HRN-094: an unknown flag is refused, named, and answered with the flag
   assert.match(atFeedback.stderr, /unknown flag: --bogus/)
   assert.match(atFeedback.stderr, /flags of this level:/)
   assert.match(atFeedback.stderr, /--kind/)
+})
+
+test("runs when invoked through an npm-style bin symlink not ending in cli.js", () => {
+  const cliTarget = resolve(dirname(fileURLToPath(import.meta.url)), "../src/cli.js")
+  const dir = mkdtempSync(join(tmpdir(), "reqflect-bin-symlink-"))
+  try {
+    const linkPath = join(dir, "reqflect")
+    symlinkSync(cliTarget, linkPath)
+    const run = spawnSync(process.execPath, [linkPath, "version"], { encoding: "utf8" })
+    assert.equal(run.status, 0, `symlink invocation exited ${run.status}: ${run.stderr}`)
+    assert.match(run.stdout.trim(), /^\d+\.\d+\.\d+$/, `expected semver on stdout, got: ${JSON.stringify(run.stdout)}`)
+    assert.equal(run.stderr, "", `unexpected stderr: ${run.stderr}`)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
