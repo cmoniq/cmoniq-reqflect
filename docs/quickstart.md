@@ -24,7 +24,7 @@ When you notice mismatched behaviour in a CLI or web app, hunting down the gover
 
 ## 5-Minute Install
 
-Requires **Node.js >= 20** and `@cmoniq/cmoniq-reqcoon` installed.
+Requires **Node.js >= 22** and `@cmoniq/cmoniq-reqcoon` installed.
 
 ```bash
 # 1. Install globally

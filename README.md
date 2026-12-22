@@ -10,7 +10,7 @@
 <p align="center"><strong>Surface the governing requirements right inside your CLI, routes, and UI — and send human reviews and wording proposals straight back to reqcoon.</strong></p>
 
 <p align="center">
-  <img src="./assets/badges.svg" alt="FSL-1.1-ALv2 · Node.js >= 20 · Web Overlay · Offline Outbox" width="608" />
+  <img src="./assets/badges.svg" alt="FSL-1.1-ALv2 · Node.js >= 22 · Web Overlay · Offline Outbox" width="608" />
 </p>
 
 <p align="center">
@@ -104,7 +104,7 @@ tracehound problems --program reqflect --json
 
 ## Get Started
 
-Requires **Node.js >= 20** and `@cmoniq/cmoniq-reqcoon` installed on your machine.
+Requires **Node.js >= 22** and `@cmoniq/cmoniq-reqcoon` installed on your machine.
 
 ```bash
 npm install -g @cmoniq/cmoniq-reqflect                                   # 1. Install reqflect globally
