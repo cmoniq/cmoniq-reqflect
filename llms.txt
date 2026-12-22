@@ -9,6 +9,7 @@ Lightweight companion CLI, transport-agnostic HTTP handler, and `<reqflect-srq>`
 - [Quickstart](docs/quickstart.md): 5-minute install, copy-paste agent setup prompt, CLI lookup/annotation, feedback submission, and web overlay integration.
 - [Technical Reference](docs/reference.md): Complete CLI commands and flags, HTTP routes, configuration precedence, `cmoniq-tools.json` toggle, `<reqflect-srq>` overlay API, and feedback payloads.
 - [Install skill](skills/install-reqflect/SKILL.md): Self-contained bootstrap procedure for install, `init`, `doctor`, `update`, and `uninstall`.
+- [Architecture diagram spec](assets/architecture.json): Machine-readable in-context lookup and review handoff flow (CLI/stderr, host UI overlay, `reqcoon` records service, durable local outbox).
 
 ## Core Commands
 - `reqflect init [--yes] [--force] [--json]`

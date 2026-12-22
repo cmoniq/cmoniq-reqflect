@@ -39,6 +39,11 @@
 - **Surface** — `reqflect lookup <ID> [--json]` · `reqflect annotate <ID...>` · `reqflect feedback <ID> --kind <kind> ...` · `reqflect overlay` · `reqflect version` / `help` · `GET /reqflect/overlay.js` · `GET /reqflect/srq/:id` · `POST /reqflect/feedback` → [Interface Surface](#interface-surface)
 <!-- /generated -->
 
+<!-- diagram-spec: ./assets/architecture.json -->
+<p align="center">
+  <img src="./assets/architecture.svg" alt="CLI and Host UI Overlay -> reqflect Stateless Companion Bridge -> reqcoon Records Service and Durable Local Outbox" width="840" />
+</p>
+
 ```text
 WITHOUT reqflect — switching away from your CLI or app UI to inspect specs:
   spot wrong behaviour -> hunt down SRQ files -> manually copy hashes and edit review records

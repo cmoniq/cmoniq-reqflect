@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "theme": "ligne-claire",
+  "title": "reqflect In-Context Lookup & Handoff",
+  "subtitle": "Surface governing requirements inline and hand reviews back to reqcoon",
+  "ariaLabel": "CLI and Host UI Overlay -> reqflect Stateless Companion Bridge -> reqcoon Records Service and Durable Local Outbox",
+  "footer": {
+    "label": "Single Kill-Switch",
+    "detail": "Set enabled: false in cmoniq-tools.json for zero side effects",
+    "accent": "teal"
+  },
+  "archetype": "flow",
+  "inputs": [
+    {
+      "badge": "CLI",
+      "title": "CLI & Stderr",
+      "lines": [
+        "reqflect lookup",
+        "annotate (stderr only)"
+      ],
+      "accent": "cobalt"
+    },
+    {
+      "badge": "WEB / HTTP",
+      "title": "Host UI Overlay",
+      "lines": [
+        "/reqflect/* routes",
+        "<reqflect-srq> chips"
+      ],
+      "accent": "violet"
+    }
+  ],
+  "stages": [
+    {
+      "title": "reqflect",
+      "subtitle": "Stateless companion bridge",
+      "items": [
+        {
+          "text": "1. Resolve VIS -> PRQ -> UC -> SRQ via reqcoon",
+          "accent": "cobalt"
+        },
+        {
+          "text": "2. Keep stdout clean & host routes untouched",
+          "accent": "emerald"
+        },
+        {
+          "text": "3. Submit reviews or wording proposals durably",
+          "accent": "amber"
+        }
+      ],
+      "accent": "teal",
+      "iconTool": "reqflect"
+    }
+  ],
+  "outputs": [
+    {
+      "badge": "ONLINE",
+      "title": "reqcoon Records",
+      "lines": [
+        "human reviews &",
+        "wording proposals"
+      ],
+      "accent": "emerald"
+    },
+    {
+      "badge": "OFFLINE",
+      "title": "Local Outbox",
+      "lines": [
+        "durable queue when",
+        "records service is off"
+      ],
+      "accent": "amber"
+    }
+  ],
+  "inLabel": "QUERY",
+  "outLabel": "HANDOFF"
+}
