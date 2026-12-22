@@ -99,7 +99,7 @@ tracehound problems --program reqflect --json
 
 </details>
 
-<sub>All Cmoniq tools: <a href="https://github.com/cmoniq">github.com/cmoniq</a></sub>
+<sub>All Cmoniq tools: <a href="https://cmoniq.eu">cmoniq.eu</a></sub>
 <!-- /generated -->
 
 ## Get Started
