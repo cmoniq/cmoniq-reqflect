@@ -16,9 +16,9 @@ Lightweight companion CLI, transport-agnostic HTTP handler, and `<reqflect-srq>`
 - `reqflect update [--json]`
 - `reqflect doctor [--json]`
 - `reqflect uninstall [--purge] [--json]`
-- `reqflect lookup <ID> [--json]`
-- `reqflect annotate <ID...>`
-- `reqflect feedback <ID> --kind <requirement|alignment|proposal> ...`
+- `reqflect lookup <ID...> [--json] [--root <dir>]`
+- `reqflect annotate <ID...> [--root <dir>]`
+- `reqflect feedback <target> --kind <requirement|alignment|proposal> ...`
 - `reqflect overlay`
 - `reqflect version`
 - `reqflect help`

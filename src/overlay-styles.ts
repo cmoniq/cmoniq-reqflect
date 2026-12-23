@@ -1,10 +1,13 @@
 /**
- * Ligne Claire v1.4.0 stylesheet for the reqflect overlay web component.
+ * The style of the overlay: the look of the chip, of the popover and of its forms.
  *
- * Consumes host design tokens first (with Dyed Charcoal Cotton Stock fallbacks
- * for standalone hosts), keeps every reqflect button strictly flat on hover and
- * press (zero 3D lift/skirt), and applies the canonical common scrollbar style.
+ * The style is the Ligne Claire v1.4.0 of the family: it reads the tokens of the host
+ * first and falls back to the colors of the family for a host that has none, keeps every
+ * button of reqflect flat on hover and on press — no lift, no skirt — and gives the
+ * scrollbar of the popover the common look of the family.
  */
+
+/** The stylesheet of the overlay — the text that the browser reads. */
 export const OVERLAY_STYLE = `
 reqflect-srq { display: contents; }
 

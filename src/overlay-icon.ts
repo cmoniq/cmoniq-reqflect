@@ -1,10 +1,18 @@
 /**
- * Transparent faceted reqflect mirror SVG icon derived from
- * 05_documentation/00_site/static/img/brand-marks/reqflect.svg.
+ * The mirror mark of reqflect: the icon that the chip of the overlay carries.
  *
- * Uses stroke/translucent currentColor fills with zero opaque background plates
- * so it blends cleanly into transparent chips and popover headers in both Dark
- * and Light themes.
+ * The mark is a transparent faceted mirror, taken from the brand mark of reqflect in
+ * 05_documentation/00_site/static/img/brand-marks/reqflect.svg and drawn with strokes
+ * and translucent fills of `currentColor` and with no opaque plate behind it, so that it
+ * blends into a transparent chip and into the head of the popover in the Dark theme and
+ * in the Light theme.
+ */
+
+/**
+ * The markup of the mirror mark of reqflect — the icon of the chip of the overlay.
+ *
+ * The caller names the size of the mark: the chip of the overlay draws it small, and the
+ * head of the popover draws it larger.
  */
 export function reqflectIconMarkup(size: number): string {
   return (

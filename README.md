@@ -36,7 +36,7 @@
 - **Why** — Stdout stays pipe-safe · Transport-agnostic HTTP handler & web component · Durable offline handoff to `reqcoon` · One ecosystem config & clean kill-switch → [more](#why-reqflect)
 - **Better with** — <img src="./assets/companions/reqcoon.svg" alt="" width="20" height="20" align="absmiddle" /> reqcoon · <img src="./assets/companions/rattorney.svg" alt="" width="20" height="20" align="absmiddle" /> rattorney · <img src="./assets/companions/tracehound.svg" alt="" width="20" height="20" align="absmiddle" /> tracehound → [gains](#better-with-cmoniq)
 - **Start** — `npm install -g @cmoniq/cmoniq-reqflect` then `reqflect lookup SRQ-APP-001 --json` → [Get Started](#get-started)
-- **Surface** — `reqflect lookup <ID> [--json]` · `reqflect annotate <ID...>` · `reqflect feedback <ID> --kind <kind> ...` · `reqflect overlay` · `reqflect version` / `help` · `GET /reqflect/overlay.js` · `GET /reqflect/srq/:id` · `POST /reqflect/feedback` → [Interface Surface](#interface-surface)
+- **Surface** — `reqflect init [--yes] [--force] [--json]` · `reqflect update [--json]` · `reqflect doctor [--json]` · `reqflect uninstall [--purge] [--json]` · `reqflect lookup <ID...> [--json]` · `reqflect annotate <ID...>` · `reqflect feedback <target> --kind <kind> ...` · `reqflect overlay` · `reqflect version` / `help` · `GET /reqflect/overlay.js` · `GET /reqflect/srq/:id` · `POST /reqflect/feedback` → [Interface Surface](#interface-surface)
 <!-- /generated -->
 
 <!-- diagram-spec: ./assets/architecture.json -->
@@ -131,9 +131,13 @@ reqflect feedback SRQ-APP-001 --kind proposal --text "..." --reason "..." # 4. H
 
 | Command / Surface | Purpose |
 | :--- | :--- |
-| `reqflect lookup <ID> [--json]` | Resolve a requirement and its full `VIS → PRQ → UC → SRQ` chain from `reqcoon` |
+| `reqflect init [--yes] [--force] [--json]` | Write the starter config, register `tools.reqflect`, and install the bundled skills (refuses without `--yes`) |
+| `reqflect update [--json]` | Validate the config, refresh `tools.reqflect`, and sync the bundled skills |
+| `reqflect doctor [--json]` | Verify the config, the `tools.reqflect` registry entry, the `reqcoon` binary, and the bundled skills |
+| `reqflect uninstall [--purge] [--json]` | Remove the bundled skills and unregister `tools.reqflect` (`--purge` also deletes the config file) |
+| `reqflect lookup <ID...> [--json]` | Resolve a requirement and its full `VIS → PRQ → UC → SRQ` chain from `reqcoon` |
 | `reqflect annotate <ID...>` | Emit governing requirement notes to `stderr` without disturbing `stdout` |
-| `reqflect feedback <ID> --kind <kind> ...` | Submit a `requirement` review, `alignment` review, or wording `proposal` to `reqcoon` |
+| `reqflect feedback <target> --kind <kind> ...` | Submit a `requirement` review, `alignment` review, or wording `proposal` to `reqcoon` |
 | `reqflect overlay` | Output the standalone `<reqflect-srq>` web component script |
 | `reqflect version` / `help` | Print package version or per-level CLI usage |
 | `GET /reqflect/overlay.js` · `GET /reqflect/srq/:id` · `POST /reqflect/feedback` | Transport-agnostic HTTP routes mountable in any host web UI |

@@ -20,6 +20,10 @@ import { runCliProgram } from "./fixture/cli-runner.js"
 /** The levels of the command line of reqflect, with the words that lead to them. */
 const LEVELS: readonly (readonly string[])[] = [
   [],
+  ["init"],
+  ["update"],
+  ["doctor"],
+  ["uninstall"],
   ["lookup"],
   ["annotate"],
   ["feedback"],
@@ -29,7 +33,18 @@ const LEVELS: readonly (readonly string[])[] = [
 ]
 
 /** The commands of the level of reqflect that the refusal has to name. */
-const COMMANDS: readonly string[] = ["lookup", "annotate", "feedback", "overlay", "version", "help"]
+const COMMANDS: readonly string[] = [
+  "init",
+  "update",
+  "doctor",
+  "uninstall",
+  "lookup",
+  "annotate",
+  "feedback",
+  "overlay",
+  "version",
+  "help",
+]
 
 test("reqflect prints the package version on --version and -V and exits 0", () => {
   const expected = runCliProgram(["version"]).stdout.trim()
