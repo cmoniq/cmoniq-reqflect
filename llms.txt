@@ -16,6 +16,8 @@ Lightweight companion CLI, transport-agnostic HTTP handler, and `<reqflect-srq>`
 - `reqflect update [--json]`
 - `reqflect doctor [--json]`
 - `reqflect uninstall [--purge] [--json]`
+- `reqflect telemetry [status|preview|enable|mute|disable|reset-id] [--json]`
+- `reqflect telemetry feedback [--rating 1-5] [--category <cat>] [--summary <text>] [--origin human|agent_assisted] [--dry-run|--send] [--json]`
 - `reqflect lookup <ID...> [--json] [--root <dir>]`
 - `reqflect annotate <ID...> [--root <dir>]`
 - `reqflect feedback <target> --kind <requirement|alignment|proposal> ...`

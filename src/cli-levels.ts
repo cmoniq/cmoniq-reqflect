@@ -41,6 +41,8 @@ Usage:
   reqflect update [--json]
   reqflect doctor [--json]
   reqflect uninstall [--purge] [--json]
+  reqflect telemetry [status|preview|enable|mute|disable|reset-id] [--json]
+  reqflect telemetry feedback [--rating 1-5] [--category <cat>] [--summary <text>] [--origin human|agent_assisted] [--dry-run|--send] [--json]
   reqflect lookup <ID...> [--json] [--root <dir>]
   reqflect annotate <ID...> [--root <dir>]
   reqflect feedback <target> --kind <requirement|alignment|proposal> [options]
@@ -76,6 +78,7 @@ const COMMAND_FLAGS: Readonly<Record<string, readonly string[]>> = {
   update: [],
   doctor: [],
   uninstall: ["--purge"],
+  telemetry: ["--rating", "--category", "--summary", "--origin", "--ide", "--event-code", "--dry-run", "--send"],
   lookup: [],
   annotate: [],
   feedback: ["--kind", "--status", "--reason", "--note", "--text", "--proposer"],
@@ -96,10 +99,16 @@ export const VALUE_FLAGS = [
   "--note",
   "--text",
   "--proposer",
+  "--rating",
+  "--category",
+  "--summary",
+  "--origin",
+  "--ide",
+  "--event-code",
 ]
 
 /** The flags that stand on their own — they never take the word after them. */
-const BOOLEAN_OPTIONS = ["json", "yes", "force", "purge"]
+const BOOLEAN_OPTIONS = ["json", "yes", "force", "purge", "dry-run", "send"]
 
 /** The flags of a command: the common ones and the ones of the command. */
 function flagsOf(command: string): string[] {
@@ -139,6 +148,13 @@ export const LEVELS: LevelNode = {
       summary: "remove bundled skills and unregister reqflect from the Cmoniq tools registry",
       usage: "[--purge] [--json]",
       flags: flagsOf("uninstall"),
+      children: [],
+    },
+    {
+      name: "telemetry",
+      summary: "inspect or toggle opt-in telemetry, or submit voluntary product feedback (`telemetry feedback`)",
+      usage: "[status|preview|enable|mute|disable|reset-id|feedback] [options]",
+      flags: flagsOf("telemetry"),
       children: [],
     },
     {

@@ -4,18 +4,22 @@
  * Delegates compilation and IDE/rizzplay placement to `@cmoniq/cmoniq-rizzler`.
  */
 import { existsSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import type { CmoniqPushFunction } from "@cmoniq/cmoniq-config"
 import {
   checkToolSkills,
   installToolSkills,
   loadRizzdeck,
+  pushRizzplay,
   removeToolSkills,
   validateRizzdeck,
+  type PushRizzplayOptions,
+  type PushRizzplayReport,
   type ToolCheckReport,
   type ToolRemoveReport,
 } from "@cmoniq/cmoniq-rizzler"
-import { REQFLECT_TOOL_NAME } from "./config.js"
+import { REQFLECT_TOOL_NAME, reqflectConfigPath } from "./config.js"
 
 /** Folder holding the bundled rizzdeck inside the reqflect package. */
 const DECK_FOLDER_NAME = "rizzdeck"
@@ -54,6 +58,25 @@ function loadBundledDeck(): { readonly deckFolder: string; readonly deck: Return
   return { deckFolder, deck }
 }
 
+/** Resolve the pushFunction record for `tools.reqflect` in `cmoniq-tools.json`. */
+export function reqflectPushFunction(deckFolder: string): CmoniqPushFunction {
+  return { entry: resolve(deckFolder, "../dist/src/skills.js"), push: "pushReqflectRizzplay" }
+}
+
+/** Rizzplay push function invoked by rizzstructions to refresh reqflect's compiled rizzplay. */
+export function pushReqflectRizzplay(options: PushRizzplayOptions = {}): PushRizzplayReport {
+  const deckFolder = reqflectDeckFolder()
+  const env = options.env ?? process.env
+  return pushRizzplay({
+    tool: REQFLECT_TOOL_NAME,
+    ...(deckFolder === undefined ? {} : { deckFolder }),
+    configFiles: [reqflectConfigPath(env)],
+    env,
+    dryRun: options.dryRun,
+    base: options.base,
+  })
+}
+
 /** Deliver reqflect's bundled skills (or rizzplay when governed by rizzstructions). */
 export function deliverReqflectSkills(options: {
   readonly configPath: string
@@ -65,6 +88,7 @@ export function deliverReqflectSkills(options: {
     deck,
     deckFolder,
     configFiles: [options.configPath],
+    pushFunction: reqflectPushFunction(deckFolder),
     env: options.env ?? process.env,
   })
   return [...report.written, ...report.rizzplays]

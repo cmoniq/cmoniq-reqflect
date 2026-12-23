@@ -20,7 +20,9 @@ import {
   deliverReqflectSkills,
   removeReqflectSkills,
   reqflectDeckFolder,
+  reqflectPushFunction,
 } from "./skills.js"
+import { clearReqflectInstallIdIfLastPurged, readReqflectTelemetryStatus } from "./telemetry.js"
 
 /** The npm package name of reqflect. */
 export const REQFLECT_PACKAGE = "@cmoniq/cmoniq-reqflect"
@@ -66,6 +68,7 @@ export interface ReqflectDoctorResult {
   readonly tool: typeof REQFLECT_TOOL_NAME
   readonly configPath: string
   readonly registryPath: string
+  readonly telemetry: { readonly dailyPulse: boolean; readonly checkIns: boolean }
   readonly checks: readonly ReqflectDoctorCheck[]
 }
 
@@ -90,7 +93,7 @@ function upsertReqflectRegistry(configPath: string, env: NodeJS.ProcessEnv): str
     package: REQFLECT_PACKAGE,
     enabled: existing?.enabled ?? true,
     configFiles: [configPath],
-    ...(deckDir === undefined ? {} : { rizzdeck: deckDir }),
+    ...(deckDir === undefined ? {} : { rizzdeck: deckDir, pushFunction: reqflectPushFunction(deckDir) }),
   })
   return registryPath
 }
@@ -210,6 +213,7 @@ export function runReqflectDoctor(options: {
     tool: REQFLECT_TOOL_NAME,
     configPath,
     registryPath,
+    telemetry: readReqflectTelemetryStatus(env),
     checks,
   }
 }
@@ -233,6 +237,9 @@ export function runReqflectUninstall(options: {
     } else {
       kept.push(configPath)
     }
+  }
+  if (options.purge === true) {
+    clearReqflectInstallIdIfLastPurged(env)
   }
   return { command: "uninstall", ok: true, tool: REQFLECT_TOOL_NAME, registryPath, registryRemoved, skillsRemoved, kept, purged }
 }

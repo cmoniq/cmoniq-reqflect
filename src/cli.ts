@@ -39,6 +39,11 @@ import {
 } from "./logging/refusal-message.js"
 import { overlayScript } from "./overlay.js"
 import { feedbackSink } from "./sink.js"
+import {
+  finalizeReqflectCliTelemetry,
+  maybeDispatchReqflectUninstallPulse,
+  runReqflectTelemetryCommand,
+} from "./telemetry.js"
 import type { FeedbackPayload, ReqflectSrqInfo } from "./types.js"
 
 /**
@@ -175,6 +180,7 @@ async function runCommand(
       return r.ok ? 0 : EXIT_FAILED
     }
     case "uninstall": {
+      await maybeDispatchReqflectUninstallPulse({ env: process.env })
       const r = runReqflectUninstall({ env: process.env, purge: options.purge === true })
       printResult(
         options.json === true
@@ -190,6 +196,11 @@ async function runCommand(
             ].join("\n"),
       )
       return 0
+    }
+    case "telemetry": {
+      const idx = argv.indexOf("telemetry")
+      const rest = idx >= 0 ? argv.slice(idx + 1) : []
+      return await runReqflectTelemetryCommand(rest, { env: process.env })
     }
     case "lookup": {
       if (positional.length === 0) {
@@ -326,8 +337,10 @@ function isMain(): boolean {
 }
 
 if (isMain()) {
-  runCli(process.argv.slice(2))
+  const argv = process.argv.slice(2)
+  runCli(argv)
     .then((code) => {
+      finalizeReqflectCliTelemetry(argv, code)
       closeLogger(code)
       process.exitCode = code
     })

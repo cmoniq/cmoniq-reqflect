@@ -28,6 +28,7 @@ reqflect <command> [options]
 | `reqflect update` | `[--json]` | Validate config, refresh `tools.reqflect` in `cmoniq-tools.json`, and sync bundled skills |
 | `reqflect doctor` | `[--json]` | Verify config validity, `tools.reqflect` registry entry, `reqcoon` binary resolution, and bundled skills |
 | `reqflect uninstall` | `[--purge] [--json]` | Remove bundled skills and unregister `tools.reqflect` from `cmoniq-tools.json` (`--purge` also deletes `~/.config/reqflect/config.json`) |
+| `reqflect telemetry` | `[status\|preview\|enable\|mute\|disable\|reset-id] [--json]` / `feedback [--rating 1-5] [--category <cat>] [--summary <text>] [--origin human\|agent_assisted] [--dry-run\|--send] [--json]` | Inspect, preview, toggle optional anonymous telemetry (`dailyPulse` defaults to off) or preview/send redacted voluntary product feedback while keeping `reqflect feedback` for requirement reviews |
 | `reqflect lookup <ID...>` | `[--json] [--root <dir>]` | Fetch a requirement and its full `VIS → PRQ → UC → SRQ` chain from `reqcoon` |
 | `reqflect annotate <ID...>` | `[--root <dir>]` | Write governing requirement summaries to `stderr` only (keeps `stdout` pipe-safe) |
 | `reqflect feedback <target>` | `--kind <requirement\|alignment\|proposal>` (`--status <accepted\|disputed\|fulfilled\|violated>`, `--text <text>`, `--reason <text>`, `--note <text>`, `--proposer <name>`) | Send a human review or wording proposal to `reqcoon`'s records service or local outbox |
