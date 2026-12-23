@@ -2,6 +2,20 @@
   "name": "@cmoniq/cmoniq-reqflect",
   "version": "0.3.0",
   "description": "In-context requirement lookup, human review, and proposal handoff",
+  "keywords": [
+    "cmoniq",
+    "ai-coding-agents",
+    "developer-tools",
+    "local-first",
+    "cli",
+    "typescript",
+    "requirements-engineering",
+    "traceability",
+    "spec-driven-development",
+    "requirements",
+    "review-overlay",
+    "proposals"
+  ],
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
