@@ -16,6 +16,8 @@ function makeMachine() {
   const home = join(root, "home")
   const xdgConfig = join(home, ".config")
   const configPath = join(xdgConfig, "reqflect", "config.json")
+  const fakeReqcoon = join(root, "fake-reqcoon.js")
+  writeFileSync(fakeReqcoon, "console.log('0.0.0')\n", "utf8")
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH ?? "",
     HOME: home,
@@ -28,6 +30,7 @@ function makeMachine() {
     ANTIGRAVITY_WINDOWS_CONFIG_DIR: "",
     CMONIQ_TOOLS_FILE: join(xdgConfig, "cmoniq", "cmoniq-tools.json"),
     CMON_LOG_DIR: join(root, "logs"),
+    REQFLECT_REQCOON_BIN: fakeReqcoon,
   }
   mkdirSync(home, { recursive: true })
   return {
