@@ -2,6 +2,20 @@
 
 All notable changes to `@cmoniq/cmoniq-reqflect` are documented in this file.
 
+## 0.4.0 - 2026-12-24
+
+### Added
+
+- Add opt-in telemetry (`reqflect telemetry`), feedback submission (`reqflect telemetry feedback`), `doctor` telemetry status, opt-in lifecycle pulses, local usage recording, and `rizzplay` `pushFunction` integration.
+
+### Changed
+
+- Require `@cmoniq/cmoniq-config` `^0.5.0` and `@cmoniq/cmoniq-logging` `^0.7.0`.
+
+### Documentation
+
+- Document `reqflect telemetry`, `reqflect telemetry feedback`, and the lifecycle and CLI commands across `README.md`, `docs/reference.md`, and `llms.txt`.
+
 ## 0.3.0 - 2026-12-22
 
 ### Added
