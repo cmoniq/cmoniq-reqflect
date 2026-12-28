@@ -15,11 +15,6 @@
         "priority": "normal",
         "triggers": [
           {
-            "tools": [
-              "reqflect"
-            ]
-          },
-          {
             "promptMatches": "\\breqflect\\b|reqflect-srq|X-Reqflect-Srqs|requirement\\s+overlay"
           }
         ],
@@ -90,6 +85,7 @@
       "sections": [
         {
           "id": "bootstrap",
+          "heading": "Bootstrap",
           "slices": [
             {
               "file": "slices/install.md"

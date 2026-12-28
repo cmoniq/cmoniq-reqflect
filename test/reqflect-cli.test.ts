@@ -5,16 +5,11 @@ import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { runCliProgram } from "./fixture/cli-runner.js"
+import { runCli } from "../src/cli.js"
 
 /**
  * The levels of the command line of reqflect — the tests of the rows SRQ-HRN-093 and
  * SRQ-HRN-094.
- *
- * The tests walk every level of the command line with `--help` and with `-h`, and they
- * offer the command line a word that it does not know. The command line runs as the
- * program it is, so the test reads the exit code and the two outputs as a person reads
- * them.
  */
 
 /** The levels of the command line of reqflect, with the words that lead to them. */
@@ -46,20 +41,42 @@ const COMMANDS: readonly string[] = [
   "help",
 ]
 
-test("reqflect prints the package version on --version and -V and exits 0", () => {
-  const expected = runCliProgram(["version"]).stdout.trim()
+async function captureCli(args: readonly string[]): Promise<{ code: number; stdout: string; stderr: string }> {
+  const out: string[] = []
+  const err: string[] = []
+  const origOut = process.stdout.write
+  const origErr = process.stderr.write
+  process.stdout.write = ((chunk: string | Uint8Array) => {
+    out.push(typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"))
+    return true
+  }) as typeof process.stdout.write
+  process.stderr.write = ((chunk: string | Uint8Array) => {
+    err.push(typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"))
+    return true
+  }) as typeof process.stderr.write
+  try {
+    const code = await runCli([...args])
+    return { code, stdout: out.join(""), stderr: err.join("") }
+  } finally {
+    process.stdout.write = origOut
+    process.stderr.write = origErr
+  }
+}
+
+test("reqflect prints the package version on --version and -V and exits 0", async () => {
+  const expected = (await captureCli(["version"])).stdout.trim()
   for (const flag of ["--version", "-V"]) {
-    const answer = runCliProgram([flag])
+    const answer = await captureCli([flag])
     assert.equal(answer.code, 0, `${flag} failed: ${answer.stderr}`)
     assert.equal(answer.stdout.trim(), expected)
     assert.equal(answer.stderr, "")
   }
 })
 
-test("TST-HRN-093: every level of the command line prints its own usage and does nothing else", () => {
+test("TST-HRN-093: every level of the command line prints its own usage and does nothing else", async () => {
   for (const level of LEVELS) {
     for (const option of ["--help", "-h"]) {
-      const answer = runCliProgram([...level, option])
+      const answer = await captureCli([...level, option])
       const name = level.length > 0 ? `reqflect ${level.join(" ")}` : "reqflect"
       assert.equal(answer.code, 0, `${name} ${option} answered with the code ${answer.code}: ${answer.stderr}`)
       assert.ok(answer.stdout.includes(name), `${name} ${option} printed no usage of its level: ${answer.stdout}`)
@@ -68,8 +85,8 @@ test("TST-HRN-093: every level of the command line prints its own usage and does
   }
 })
 
-test("TST-HRN-094: an unknown command is refused, named, and answered with the words of the level", () => {
-  const answer = runCliProgram(["bogus"])
+test("TST-HRN-094: an unknown command is refused, named, and answered with the words of the level", async () => {
+  const answer = await captureCli(["bogus"])
   assert.equal(answer.code, 2, `the unknown command answered with the code ${answer.code}: ${answer.stderr}`)
   assert.match(answer.stderr, /unknown command: bogus/)
   assert.match(answer.stderr, /commands of this level:/)
@@ -79,13 +96,13 @@ test("TST-HRN-094: an unknown command is refused, named, and answered with the w
   assert.equal(answer.stdout, "", `the unknown command printed something: ${answer.stdout}`)
 })
 
-test("TST-HRN-094: an unknown flag is refused, named, and answered with the flags of the level", () => {
-  const atRoot = runCliProgram(["--bogus"])
+test("TST-HRN-094: an unknown flag is refused, named, and answered with the flags of the level", async () => {
+  const atRoot = await captureCli(["--bogus"])
   assert.equal(atRoot.code, 2, `the unknown flag answered with the code ${atRoot.code}: ${atRoot.stderr}`)
   assert.match(atRoot.stderr, /unknown flag: --bogus/)
   assert.match(atRoot.stderr, /flags of this level:/)
 
-  const atFeedback = runCliProgram(["feedback", "--bogus"])
+  const atFeedback = await captureCli(["feedback", "--bogus"])
   assert.equal(atFeedback.code, 2, `the unknown flag answered with the code ${atFeedback.code}: ${atFeedback.stderr}`)
   assert.match(atFeedback.stderr, /unknown flag: --bogus/)
   assert.match(atFeedback.stderr, /flags of this level:/)

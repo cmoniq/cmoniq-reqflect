@@ -2,6 +2,17 @@
 
 All notable changes to `@cmoniq/cmoniq-reqflect` are documented in this file.
 
+## 0.5.0 - 2026-12-28
+
+### Changed
+
+- Require `@cmoniq/cmoniq-config` `^0.8.0` and `@cmoniq/cmoniq-rizzler` `^0.5.0`.
+
+### Fixed
+
+- Anchor the inspection popover across viewport resize and scroll, trap and restore keyboard focus, clean up chip state on teardown, disable write forms when the backend returns HTTP 502, and fold file provenance behind a disclosure.
+- Gate `reqflect feedback` on `reqflectEnabled` in `cmoniq-tools.json`.
+
 ## 0.4.0 - 2026-12-24
 
 ### Added

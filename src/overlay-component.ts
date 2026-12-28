@@ -21,13 +21,24 @@ export function overlayComponentSource(): string {
   const REF_ATTRIBUTE = "ref";
 
   /** The class of the answer of a form of the overlay. */
-  const ANSWER_CLASS = "reqflect-answer";
+  const ANSWER_CLASS = "lc-explain-box";
 
   /** The icon of the chip — the transparent mirror mark of reqflect. */
   const CHIP_ICON = ${JSON.stringify(reqflectIconMarkup(CHIP_ICON_SIZE))};
 
   /** The icon of the head of the popover. */
   const HEADER_ICON = ${JSON.stringify(reqflectIconMarkup(HEADER_ICON_SIZE))};
+
+  /** The currently open <reqflect-srq> instance so opening a second chip cleanly tears down the first. */
+  let activeOverlay = null;
+
+  /** Enables or disables every interactive control inside the review/proposal container. */
+  function setActionsEnabled(container, enabled) {
+    if (!container || typeof container.querySelectorAll !== "function") return;
+    for (const control of container.querySelectorAll("button, input, select, textarea")) {
+      control.disabled = !enabled;
+    }
+  }
 
   /**
    * The element of the overlay: a chip that opens the requirement behind it.
@@ -48,6 +59,8 @@ export function overlayComponentSource(): string {
       this._hostEl = null;
       this._onOutside = null;
       this._onKey = null;
+      this._onReposition = null;
+      this._loadGeneration = 0;
       this._loadedInfo = null;
     }
 
@@ -60,17 +73,28 @@ export function overlayComponentSource(): string {
     /** Takes the chip and the popover of the element off the page, when it leaves the document. */
     disconnectedCallback() { this.teardown(); }
 
-    /** Closes the popover and gives the page its click and its key back. */
-    closePopover() {
-      if (this._onOutside) { document.removeEventListener("mousedown", this._onOutside, true); this._onOutside = null; }
+    /** Closes the popover, tears down all listeners, and optionally restores focus to the chip. */
+    closePopover(restoreFocus = false) {
+      this._loadGeneration += 1;
+      if (this._onOutside) { document.removeEventListener("click", this._onOutside, true); this._onOutside = null; }
       if (this._onKey) { document.removeEventListener("keydown", this._onKey, true); this._onKey = null; }
+      if (this._onReposition) {
+        window.removeEventListener("resize", this._onReposition);
+        window.removeEventListener("scroll", this._onReposition, true);
+        if (window.visualViewport) window.visualViewport.removeEventListener("resize", this._onReposition);
+        this._onReposition = null;
+      }
       if (this._popupEl) { this._popupEl.remove(); this._popupEl = null; }
+      if (activeOverlay === this) activeOverlay = null;
       if (this._chipEl) this._chipEl.setAttribute("aria-expanded", "false");
+      if (restoreFocus && this._chipEl && this._chipEl.isConnected && typeof this._chipEl.focus === "function") {
+        this._chipEl.focus();
+      }
     }
 
     /** Takes everything the element put on the page off it again. */
     teardown() {
-      this.closePopover();
+      this.closePopover(false);
       if (this._hostObserver) { this._hostObserver.disconnect(); this._hostObserver = null; }
       if (this._chipEl) { this._chipEl.remove(); this._chipEl = null; }
       this._hostEl = null;
@@ -135,34 +159,34 @@ export function overlayComponentSource(): string {
      * that the reader sees the lineage as soon as it is there.
      */
     toggle(ref) {
-      if (this._popupEl) { this.closePopover(); return; }
-      document.querySelectorAll("." + POPOVER_CLASS).forEach((el) => el.remove());
+      if (this._popupEl) { this.closePopover(true); return; }
+      if (activeOverlay && activeOverlay !== this) activeOverlay.closePopover(false);
       this._loadedInfo = null;
 
       const popupEl = element("div", POPOVER_CLASS);
       popupEl.setAttribute("role", "dialog");
+      popupEl.setAttribute("aria-modal", "true");
       popupEl.setAttribute("aria-label", "reqflect " + ref);
+      popupEl.tabIndex = -1;
       popupEl.addEventListener("click", (event) => event.stopPropagation());
       popupEl.addEventListener("mousedown", (event) => event.stopPropagation());
 
-      const head = element("div", "reqflect-pop-head");
-      const titleGroup = element("div", "reqflect-pop-title-group");
+      const head = element("div", "lc-panel-head");
+      const titleGroup = element("div", "reqflect-title-row");
       titleGroup.innerHTML = HEADER_ICON;
-      titleGroup.append(element("span", "reqflect-pop-id", ref));
-      const projectSlot = element("span", "reqflect-pop-project");
-      projectSlot.hidden = true;
-      titleGroup.append(projectSlot, element("span", "reqflect-pop-tag", "reqflect"));
+      titleGroup.append(element("span", "lc-mono", ref));
+      const brandChip = element("span", "lc-meta-chip reqflect-brand-chip", "reqflect");
+      titleGroup.append(brandChip);
 
-      const closeBtn = element("button", "reqflect-pop-close", "×");
+      const closeBtn = element("button", "lc-icon-button is-quiet", "×");
       closeBtn.type = "button";
       closeBtn.setAttribute("aria-label", "Close reqflect popover");
-      closeBtn.addEventListener("click", () => this.closePopover());
+      closeBtn.addEventListener("click", () => this.closePopover(true));
       head.append(titleGroup, closeBtn);
       popupEl.append(head);
 
-      const body = element("div", "reqflect-pop-body");
+      const body = element("div", "lc-panel-body reqflect-pop-body");
       const chainHost = element("div", "reqflect-chain");
-      chainHost.append(element("p", "reqflect-loading", "Loading requirement lineage..."));
       body.append(chainHost);
       const submit = (payload, form, button) => this.submitFeedback(payload, form, button);
       const currentWording = () => {
@@ -172,38 +196,117 @@ export function overlayComponentSource(): string {
       const reposition = () => {
         if (this._popupEl) positionPopover(this._chipEl, this._popupEl);
       };
-      body.append(buildActionTabs(ref, submit, currentWording, reposition));
+      const actionsWrap = buildActionTabs(ref, submit, currentWording, reposition);
+      setActionsEnabled(actionsWrap, false);
+      actionsWrap.hidden = true;
+      body.append(actionsWrap);
+      const provenanceHost = element("div", "reqflect-provenance-host");
+      provenanceHost.hidden = true;
+      body.append(provenanceHost);
       popupEl.append(body);
 
       this._popupEl = popupEl;
+      activeOverlay = this;
       if (this._chipEl) this._chipEl.setAttribute("aria-expanded", "true");
       document.body.append(popupEl);
       positionPopover(this._chipEl, popupEl);
 
+      const initialFocus = focusableElements(popupEl)[0] || popupEl;
+      if (typeof initialFocus.focus === "function") initialFocus.focus();
+
+      this._onReposition = reposition;
+      window.addEventListener("resize", this._onReposition, { passive: true });
+      window.addEventListener("scroll", this._onReposition, { capture: true, passive: true });
+      if (window.visualViewport) window.visualViewport.addEventListener("resize", this._onReposition, { passive: true });
+
       this._onOutside = (ev) => {
         if (!this._popupEl) return;
         if (this._popupEl.contains(ev.target) || (this._chipEl && this._chipEl.contains(ev.target))) return;
-        this.closePopover();
+        const clickedAnotherChip = ev.target && typeof ev.target.closest === "function" && ev.target.closest("." + CHIP_CLASS);
+        this.closePopover(!clickedAnotherChip);
       };
       this._onKey = (ev) => {
-        if (ev.key === "Escape") { ev.stopPropagation(); this.closePopover(); }
+        if (!this._popupEl) return;
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          this.closePopover(true);
+          return;
+        }
+        if (ev.key === "Tab") {
+          const items = focusableElements(this._popupEl);
+          if (items.length === 0) {
+            ev.preventDefault();
+            this._popupEl.focus();
+            return;
+          }
+          const first = items[0];
+          const last = items[items.length - 1];
+          const active = document.activeElement;
+          if (ev.shiftKey) {
+            if (active === first || !this._popupEl.contains(active)) {
+              ev.preventDefault();
+              last.focus();
+            }
+          } else if (active === last || !this._popupEl.contains(active)) {
+            ev.preventDefault();
+            first.focus();
+          }
+        }
       };
-      document.addEventListener("mousedown", this._onOutside, true);
+      document.addEventListener("click", this._onOutside, true);
       document.addEventListener("keydown", this._onKey, true);
 
-      readRequirement(ref)
-        .then((info) => {
-          this._loadedInfo = info;
-          if (info && typeof info.project === "string" && info.project !== "") {
-            projectSlot.textContent = info.project;
-            projectSlot.hidden = false;
-          }
-          chainHost.replaceChildren(renderRequirementOverview(info));
-          positionPopover(this._chipEl, popupEl);
-        })
-        .catch((error) => {
-          chainHost.replaceChildren(element("p", "reqflect-error-box", failureText(error, "the requirement " + ref)));
-        });
+      const loadRequirement = () => {
+        const generation = ++this._loadGeneration;
+        this._loadedInfo = null;
+        titleGroup.querySelectorAll(".reqflect-project-chip").forEach((el) => el.remove());
+        setActionsEnabled(actionsWrap, false);
+        actionsWrap.hidden = true;
+        provenanceHost.replaceChildren();
+        provenanceHost.hidden = true;
+        chainHost.replaceChildren(element("p", "lc-cell", "Loading requirement lineage..."));
+        reposition();
+
+        readRequirement(ref)
+          .then((info) => {
+            if (generation !== this._loadGeneration || !this._popupEl) return;
+            this._loadedInfo = info;
+            const project = info && typeof info.project === "string" ? info.project.trim() : "";
+            if (project !== "" && project !== "reqflect") {
+              const projectChip = element("span", "lc-meta-chip reqflect-project-chip", project);
+              projectChip.title = project;
+              brandChip.before(projectChip);
+            }
+            chainHost.replaceChildren(renderRequirementOverview(info));
+            setActionsEnabled(actionsWrap, true);
+            actionsWrap.hidden = false;
+            const provenance = renderRequirementProvenance(info, reposition);
+            if (provenance) {
+              provenanceHost.replaceChildren(provenance);
+              provenanceHost.hidden = false;
+            }
+            reposition();
+          })
+          .catch((error) => {
+            if (generation !== this._loadGeneration || !this._popupEl) return;
+            setActionsEnabled(actionsWrap, false);
+            actionsWrap.hidden = true;
+            provenanceHost.replaceChildren();
+            provenanceHost.hidden = true;
+            const errorWrap = element("div", "reqflect-error-wrap");
+            const box = element("p", "lc-explain-box", failureText(error, "the requirement " + ref));
+            box.setAttribute("data-tone", "bad");
+            const retryBtn = element("button", "lc-button", "Retry");
+            retryBtn.type = "button";
+            retryBtn.addEventListener("click", () => loadRequirement());
+            errorWrap.append(box, retryBtn);
+            chainHost.replaceChildren(errorWrap);
+            reposition();
+          });
+      };
+
+      loadRequirement();
     }
 
     /**
@@ -220,10 +323,10 @@ export function overlayComponentSource(): string {
       if (submitBtn) submitBtn.disabled = true;
       try {
         const result = await sendFeedback(payload);
-        answer.className = ANSWER_CLASS + " is-ok";
+        answer.setAttribute("data-tone", "good");
         answer.textContent = "Saved (" + result.outcome + ").";
       } catch (error) {
-        answer.className = ANSWER_CLASS + " is-err";
+        answer.setAttribute("data-tone", "bad");
         answer.textContent = failureText(error, "the feedback of the overlay");
       } finally {
         if (submitBtn) submitBtn.disabled = false;

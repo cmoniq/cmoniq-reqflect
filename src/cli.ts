@@ -64,13 +64,19 @@ const EXIT_USAGE = 2
 /** The exit code of a command that could not do what it was asked to do. */
 const EXIT_FAILED = 1
 
+/** Optional dependency overrides for in-process CLI tests. */
+export interface RunCliDependencies {
+  readonly env?: NodeJS.ProcessEnv
+  readonly feedbackSink?: typeof feedbackSink
+}
+
 /**
  * The command line of reqflect — the number is the exit code.
  *
  * The step that refuses writes its own line and hands the refusal here; this function only
  * answers with the exit code that agrees with the verdict of that line.
  */
-export async function runCli(argv: readonly string[]): Promise<number> {
+export async function runCli(argv: readonly string[], deps: RunCliDependencies = {}): Promise<number> {
   const tokens = tokenize(argv, VALUE_FLAGS)
   const commandWord = commandWordOf(tokens)
   getLogger().debug("the command line of reqflect was called.", {
@@ -79,7 +85,7 @@ export async function runCli(argv: readonly string[]): Promise<number> {
     args: argv.join(" "),
   })
   try {
-    return await runCommand(argv, tokens, commandWord)
+    return await runCommand(argv, tokens, commandWord, deps)
   } catch (error) {
     if (error instanceof RefusalError) return exitCodeOf(error)
     const message = refusalMessage(
@@ -98,7 +104,9 @@ async function runCommand(
   argv: readonly string[],
   tokens: ReturnType<typeof tokenize>,
   commandWord: string | undefined,
+  deps: RunCliDependencies,
 ): Promise<number> {
+  const env = deps.env ?? process.env
   if (commandWord === undefined) {
     if (asksForUsage(tokens)) {
       printResult(USAGE)
@@ -216,7 +224,7 @@ async function runCommand(
       }
       // A reqflect that is turned off writes no note and asks Reqcoon nothing: the note is
       // optional, and a host that runs reqflect next to its own command must not fail (SRQ-RFL-014).
-      if (!reqflectEnabled(process.env)) return 0
+      if (!reqflectEnabled(env)) return 0
       const infos = lookupRequirements(positional, { root, reqcoonBin })
       annotate(infos.map((info) => info.id))
       return 0
@@ -236,6 +244,23 @@ async function runCommand(
           ),
         )
       }
+      // A reqflect that is turned off refuses feedback before touching the sink or Reqcoon (SRQ-RFL-014).
+      if (!reqflectEnabled(env)) {
+        const reason = disabledReason(env)
+        const wayOut = disabledWayOut(env)
+        reportRefusal(
+          refusalMessage({
+            verdict: "REFUSED: the feedback was not handed over, because reqflect is turned off.",
+            cause: reason,
+            wayOut,
+          }),
+          CLI_REFUSED,
+        )
+        if (options.json === true) {
+          printResult(JSON.stringify({ outcome: "refused", kind, target, reason, wayOut }, null, 2))
+        }
+        return EXIT_FAILED
+      }
       const payload: FeedbackPayload = {
         kind,
         target,
@@ -245,7 +270,8 @@ async function runCommand(
         newText: typeof options.text === "string" ? options.text : undefined,
         proposer: typeof options.proposer === "string" ? options.proposer : undefined,
       }
-      const result = await feedbackSink({ root, reqcoonBin, recordsServiceUrl, recordsAccessDir }).submit(payload)
+      const sinkFactory = deps.feedbackSink ?? feedbackSink
+      const result = await sinkFactory({ env, root, reqcoonBin, recordsServiceUrl, recordsAccessDir }).submit(payload)
       if (result.outcome === "refused") {
         reportRefusal(feedbackRefusal(result.reason ?? "the sink of reqflect did not say why.", result.wayOut), FEEDBACK_REFUSED)
         printResult(options.json === true ? JSON.stringify(result, null, 2) : `refused: ${result.target}`)
@@ -257,12 +283,12 @@ async function runCommand(
     case "overlay": {
       // The script of the overlay is an artefact that the caller puts into a page: a
       // reqflect that is turned off refuses instead of writing an empty script (SRQ-RFL-014).
-      if (!reqflectEnabled(process.env)) {
+      if (!reqflectEnabled(env)) {
         reportRefusal(
           refusalMessage({
             verdict: "REFUSED: the script of the overlay was not printed, because reqflect is turned off.",
-            cause: disabledReason(process.env),
-            wayOut: disabledWayOut(process.env),
+            cause: disabledReason(env),
+            wayOut: disabledWayOut(env),
           }),
           CLI_REFUSED,
         )

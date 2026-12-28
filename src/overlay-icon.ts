@@ -16,7 +16,7 @@
  */
 export function reqflectIconMarkup(size: number): string {
   return (
-    `<svg class="reqflect-ico" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">` +
+    `<svg class="lc-icon" viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true">` +
     `<polygon fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" points="11.5,25 20.5,25 22.5,29 9.5,29" />` +
     `<polygon fill="currentColor" fill-opacity="0.10" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" points="9.5,2.5 22.5,2.5 27.5,7.5 27.5,20 22.5,25 9.5,25 4.5,20 4.5,7.5" />` +
     `<polygon fill="currentColor" fill-opacity="0.48" points="11.4,21.5 13,17.2 19,17.2 20.6,21.5" />` +

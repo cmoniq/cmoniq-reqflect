@@ -3,7 +3,7 @@
   "tool": "reqflect",
   "version": "0.1.0",
   "sourceRizzdeck": "rizzdeck/rizzdeck.json",
-  "inputHash": "20818e8851deabe911d647127dc26edd07332bed3da7d409a1e800f65b8b34a8",
+  "inputHash": "8ba8e68744df6bd641b11a9393346c6454af90ace54558dae1facfd948a13e70",
   "readOnly": true,
   "skills": [
     {
@@ -14,11 +14,6 @@
       "always": false,
       "priority": "normal",
       "triggers": [
-        {
-          "tools": [
-            "reqflect"
-          ]
-        },
         {
           "promptMatches": "\\breqflect\\b|reqflect-srq|X-Reqflect-Srqs|requirement\\s+overlay"
         }

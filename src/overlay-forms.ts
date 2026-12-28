@@ -45,17 +45,17 @@ export function overlayFormsSource(): string {
    */
   const STATUSES_THAT_NEED_A_REASON = [DISPUTED_STATUS];
 
-  /** The class of a form of the overlay — the stylesheet of the overlay knows it. */
+  /** The class of a form of the overlay — layout paired with lc-field controls. */
   const FORM_CLASS = "reqflect-form";
 
   /** The class of the help of a form. */
-  const FORM_HELP_CLASS = "reqflect-form-help";
+  const FORM_HELP_CLASS = "lc-small-print";
 
   /** The class of the label of a field of a form. */
-  const FORM_LABEL_CLASS = "reqflect-form-label";
+  const FORM_LABEL_CLASS = "lc-group-label";
 
   /** The class of the button that hands a form over. */
-  const SUBMIT_CLASS = "reqflect-submit";
+  const SUBMIT_CLASS = "lc-button lc-button-primary reqflect-submit-slot";
 
   /**
    * Builds the tabs of the actions: the requirement review, the alignment review and the
@@ -66,22 +66,22 @@ export function overlayFormsSource(): string {
    */
   function buildActionTabs(ref, submit, currentWording, reposition) {
     const container = element("div", "reqflect-actions-wrap");
-    const tabBar = element("div", "reqflect-tabs");
+    const tabBar = element("div", "lc-segmented");
     tabBar.setAttribute("role", "tablist");
 
     const specs = [
       {
         label: "Requirement",
         panel: reviewForm(ref, REQUIREMENT_REVIEW_KIND, [
-          { value: ACCEPTED_STATUS, label: "Accept", tone: "is-pos" },
-          { value: DISPUTED_STATUS, label: "Dispute", tone: "is-neg" },
+          { value: ACCEPTED_STATUS, label: "Accept", verdict: "yes" },
+          { value: DISPUTED_STATUS, label: "Dispute", verdict: "no" },
         ], "Does this requirement wording match what you want?", "Reason (required when disputing, optional otherwise)", "Save requirement review", submit),
       },
       {
         label: "Alignment",
         panel: reviewForm(ref, ALIGNMENT_REVIEW_KIND, [
-          { value: FULFILLED_STATUS, label: "Fulfilled", tone: "is-pos" },
-          { value: VIOLATED_STATUS, label: "Violated", tone: "is-neg" },
+          { value: FULFILLED_STATUS, label: "Fulfilled", verdict: "yes" },
+          { value: VIOLATED_STATUS, label: "Violated", verdict: "no" },
         ], "Does what you see on screen satisfy this requirement?", "Observation or evidence from this UI region", "Save alignment review", submit),
       },
       { label: "Propose", panel: proposalForm(ref, currentWording, submit) },
@@ -91,16 +91,18 @@ export function overlayFormsSource(): string {
     const selectTab = (index) => {
       specs.forEach((s, i) => {
         buttons[i].setAttribute("aria-selected", String(i === index));
+        buttons[i].setAttribute("aria-pressed", String(i === index));
         s.panel.hidden = i !== index;
       });
       reposition();
     };
 
     specs.forEach((s, i) => {
-      const btn = element("button", "reqflect-tab", s.label);
+      const btn = element("button", "lc-seg-btn", s.label);
       btn.type = "button";
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", String(i === 0));
+      btn.setAttribute("aria-pressed", String(i === 0));
       btn.addEventListener("click", () => selectTab(i));
       buttons.push(btn);
       tabBar.append(btn);
@@ -125,10 +127,11 @@ export function overlayFormsSource(): string {
     form.append(element("p", FORM_HELP_CLASS, helpText));
 
     let selectedValue = choices[0].value;
-    const row = element("div", "reqflect-verdict-row");
+    const row = element("div", "lc-verdict-choice");
     const choiceBtns = choices.map((c, idx) => {
-      const btn = element("button", "reqflect-verdict-btn " + c.tone, c.label);
+      const btn = element("button", "lc-verdict-button", c.label);
       btn.type = "button";
+      btn.setAttribute("data-verdict", c.verdict);
       btn.setAttribute("aria-pressed", String(idx === 0));
       btn.addEventListener("click", () => {
         selectedValue = c.value;
@@ -139,12 +142,15 @@ export function overlayFormsSource(): string {
     });
     form.append(row);
 
-    form.append(element("span", FORM_LABEL_CLASS, "Note"));
+    const noteField = element("div", "lc-field");
+    noteField.append(element("span", FORM_LABEL_CLASS, "Note"));
     const note = document.createElement("textarea");
+    note.className = "lc-input";
     note.placeholder = notePlaceholder;
+    noteField.append(note);
     const button = element("button", SUBMIT_CLASS, submitLabel);
     button.type = "submit";
-    form.append(note, button);
+    form.append(noteField, button);
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -166,25 +172,31 @@ export function overlayFormsSource(): string {
     const form = element("form", FORM_CLASS);
     form.append(element("p", FORM_HELP_CLASS, "Draft revised wording for this requirement."));
 
+    const textField = element("div", "lc-field");
     const head = element("div", "reqflect-field-head");
     head.append(element("span", FORM_LABEL_CLASS, "Proposed requirement text"));
-    const copyBtn = element("button", "reqflect-copy-btn", "Use current wording");
+    const copyBtn = element("button", "lc-text-button", "Use current wording");
     copyBtn.type = "button";
     const text = document.createElement("textarea");
+    text.className = "lc-input";
     text.placeholder = "Write the proposed new requirement text";
     copyBtn.addEventListener("click", () => {
       const current = currentWording();
       if (current !== "") { text.value = current; text.focus(); }
     });
     head.append(copyBtn);
-    form.append(head, text);
+    textField.append(head, text);
+    form.append(textField);
 
-    form.append(element("span", FORM_LABEL_CLASS, "Reason"));
+    const reasonField = element("div", "lc-field");
+    reasonField.append(element("span", FORM_LABEL_CLASS, "Reason"));
     const reason = document.createElement("textarea");
+    reason.className = "lc-input";
     reason.placeholder = "Why should this requirement change?";
+    reasonField.append(reason);
     const button = element("button", SUBMIT_CLASS, "Submit proposal");
     button.type = "submit";
-    form.append(reason, button);
+    form.append(reasonField, button);
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();

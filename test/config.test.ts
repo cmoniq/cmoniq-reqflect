@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { join } from "node:path"
+import { runCli } from "../src/cli.js"
 import {
   defaultRecordsAccessDir,
   reqflectConfigPath,
@@ -219,7 +220,118 @@ reqflectTest("TST-RFL-023", ["SRQ-RFL-014"], "the command line of a reqflect tha
     assert.equal(overlay.code, 1, `the overlay answered with the code ${overlay.code}: ${overlay.stderr}`)
     assert.equal(overlay.stdout, "", `the overlay printed the script: ${overlay.stdout}`)
     assert.match(overlay.stderr, /turned off/)
+
+    const feedback = runCliProgram(
+      [
+        "feedback",
+        FAKE_SRQ_ID,
+        "--kind",
+        "requirement",
+        "--status",
+        "accepted",
+        "--root",
+        workspace.root,
+        "--reqcoon-bin",
+        workspace.reqcoonBin,
+      ],
+      workspace.env,
+    )
+    assert.equal(feedback.code, 1, `disabled feedback exited ${feedback.code}: ${feedback.stderr}`)
+    assert.equal(feedback.stdout, "", `disabled feedback must not write to stdout: ${feedback.stdout}`)
+    assert.match(feedback.stderr, /the feedback was not handed over, because reqflect is turned off/)
+    assert.match(feedback.stderr, /Set "enabled" to true/)
+    assert.equal(workspace.outbox().length, 0, "disabled feedback must not queue anything")
+
+    const feedbackJson = runCliProgram(
+      [
+        "feedback",
+        FAKE_SRQ_ID,
+        "--kind",
+        "requirement",
+        "--status",
+        "accepted",
+        "--json",
+        "--root",
+        workspace.root,
+        "--reqcoon-bin",
+        workspace.reqcoonBin,
+      ],
+      workspace.env,
+    )
+    assert.equal(feedbackJson.code, 1, `disabled feedback --json exited ${feedbackJson.code}: ${feedbackJson.stderr}`)
+    assert.match(feedbackJson.stderr, /turned off/)
+    const parsedRefusal = JSON.parse(feedbackJson.stdout) as { outcome: string; target: string; reason: string }
+    assert.equal(parsedRefusal.outcome, "refused")
+    assert.equal(parsedRefusal.target, FAKE_SRQ_ID)
+    assert.match(parsedRefusal.reason, /turned off/)
   } finally {
+    workspace.cleanup()
+  }
+})
+
+reqflectTest("TST-RFL-023", ["SRQ-RFL-004", "SRQ-RFL-014"], "reqflect feedback submits normally when enabled and keeps notes off stdout", async () => {
+  const workspace = fakeWorkspace({ clients: ["developer"] })
+  try {
+    workspace.writeRegistry({ reqflect: { enabled: true } })
+    const { runCliProgram } = await import("./fixture/cli-runner.js")
+
+    const enabledFeedback = runCliProgram(
+      [
+        "feedback",
+        FAKE_SRQ_ID,
+        "--kind",
+        "requirement",
+        "--status",
+        "accepted",
+        "--root",
+        workspace.root,
+        "--reqcoon-bin",
+        workspace.reqcoonBin,
+      ],
+      workspace.env,
+    )
+    assert.equal(enabledFeedback.code, 0, `enabled feedback failed: ${enabledFeedback.stderr}`)
+    assert.equal(enabledFeedback.stdout.trim(), `queued: ${FAKE_SRQ_ID}`)
+    assert.equal(workspace.outbox().length, 1, "enabled feedback must queue into reqcoon outbox")
+  } finally {
+    workspace.cleanup()
+  }
+})
+
+reqflectTest("TST-RFL-023", ["SRQ-RFL-014"], "reqflect feedback refuses before invoking feedbackSink.submit when disabled", async () => {
+  const workspace = fakeWorkspace({ clients: ["developer"] })
+  const origOut = process.stdout.write
+  const origErr = process.stderr.write
+  const out: string[] = []
+  const err: string[] = []
+  process.stdout.write = ((chunk: string | Uint8Array) => {
+    out.push(typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"))
+    return true
+  }) as typeof process.stdout.write
+  process.stderr.write = ((chunk: string | Uint8Array) => {
+    err.push(typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"))
+    return true
+  }) as typeof process.stderr.write
+
+  try {
+    workspace.writeRegistry({ reqflect: { enabled: false } })
+    let sinkCalls = 0
+    const code = await runCli(["feedback", FAKE_SRQ_ID, "--kind", "requirement", "--status", "accepted"], {
+      env: workspace.env,
+      feedbackSink: () => ({
+        submit: async () => {
+          sinkCalls += 1
+          return { outcome: "stored", kind: "human-requirement-review", target: FAKE_SRQ_ID }
+        },
+      }),
+    })
+    assert.equal(code, 1)
+    assert.equal(sinkCalls, 0, "feedbackSink.submit must never be invoked while reqflect is disabled")
+    assert.equal(out.join(""), "")
+    assert.match(err.join(""), /the feedback was not handed over, because reqflect is turned off/)
+  } finally {
+    process.stdout.write = origOut
+    process.stderr.write = origErr
     workspace.cleanup()
   }
 })

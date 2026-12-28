@@ -26,10 +26,10 @@ export function overlayDomSource(): string {
   const OVERLAY_OFF = "off";
 
   /** The class of the chip of the overlay. */
-  const CHIP_CLASS = "reqflect-chip";
+  const CHIP_CLASS = "lc-overlay-chip";
 
   /** The class of the popover of the overlay. */
-  const POPOVER_CLASS = "reqflect-popover";
+  const POPOVER_CLASS = "lc-popover reqflect-popover-layout";
 
   /** The width the overlay assumes when the browser names no width of the viewport. */
   const VIEWPORT_WIDTH_FALLBACK = 1280;
@@ -130,39 +130,76 @@ export function overlayDomSource(): string {
    */
   function renderRequirementOverview(info) {
     const wrap = element("div", "reqflect-chain-list");
-    const lineage = element("div", "reqflect-lineage");
+    const lineage = element("ol", "lc-lineage");
     const groups = [
-      { key: "prqs", cls: "is-prq" },
-      { key: "epics", cls: "is-epi" },
-      { key: "ucs", cls: "is-uc" },
+      { key: "prqs", kind: "prq" },
+      { key: "epics", kind: "epi" },
+      { key: "ucs", kind: "uc" },
     ];
+    let depth = 0;
     for (const g of groups) {
-      for (const link of chainLinks(info, g.key)) {
-        const row = element("div", "reqflect-lineage-row");
-        row.append(
-          element("span", "reqflect-kind-pill " + g.cls, link.id),
-          element("span", "reqflect-lineage-title", link.title),
-        );
+      const links = chainLinks(info, g.key);
+      if (links.length === 0) continue;
+      for (const link of links) {
+        const row = element("li", "");
+        row.setAttribute("data-depth", String(Math.min(depth, 3)));
+        const pill = element("span", "lc-kind-badge is-quiet", link.id);
+        pill.setAttribute("data-kind", g.kind);
+        row.append(pill, element("span", "", link.title));
         lineage.append(row);
       }
+      depth += 1;
     }
     if (lineage.childElementCount > 0) wrap.append(lineage);
 
-    const statement = element("div", "reqflect-statement");
-    statement.append(element("div", "", requirementText(info)));
-
-    const meta = element("div", "reqflect-meta");
-    const facts = [["Spec:", info.docState, false], ["Check:", info.verification, false], ["File:", info.file, true]];
-    for (const [label, val, asTitle] of facts) {
-      if (typeof val !== "string" || val === "") continue;
-      const chip = element("span", "reqflect-meta-chip");
-      if (asTitle) chip.title = val;
-      chip.append(element("strong", "", label), document.createTextNode(val));
-      meta.append(chip);
-    }
-    if (meta.childElementCount > 0) statement.append(meta);
+    const statement = element("blockquote", "lc-quote");
+    statement.setAttribute("data-kind", "srq");
+    statement.append(element("p", "lc-quote-text", requirementText(info)));
     wrap.append(statement);
     return wrap;
+  }
+
+  /**
+   * Builds Tier-3 provenance metadata (Spec, Check, File) in a compact folded disclosure
+   * so secondary paths never crowd verdict controls above the popover fold.
+   */
+  function renderRequirementProvenance(info, reposition) {
+    const facts = [["Spec", info.docState, false], ["Check", info.verification, false], ["File", info.file, true]];
+    const meta = element("div", "lc-disclosure-body reqflect-meta");
+    for (const [label, val, asTitle] of facts) {
+      if (typeof val !== "string" || val === "") continue;
+      const chip = element("span", "lc-meta-chip");
+      if (asTitle) chip.title = val;
+      chip.append(element("strong", "", label), element("span", "", val));
+      meta.append(chip);
+    }
+    if (meta.childElementCount === 0) return null;
+    const details = element("details", "lc-disclosure reqflect-provenance");
+    details.append(element("summary", "", "Provenance & status"), meta);
+    if (typeof reposition === "function") details.addEventListener("toggle", reposition);
+    return details;
+  }
+
+  /** Selector for keyboard-focusable elements inside the popover dialog. */
+  const FOCUSABLE_SELECTOR = [
+    "a[href]",
+    "button:not(:disabled)",
+    "input:not(:disabled):not([type=\\"hidden\\"])",
+    "select:not(:disabled)",
+    "textarea:not(:disabled)",
+    "summary",
+    "[tabindex]:not([tabindex=\\"-1\\"])",
+  ].join(", ");
+
+  /** Lists visible keyboard-focusable descendants inside a dialog root. */
+  function focusableElements(root) {
+    if (!root || typeof root.querySelectorAll !== "function") return [];
+    return [...root.querySelectorAll(FOCUSABLE_SELECTOR)].filter((node) => {
+      if (node.hidden || (typeof node.closest === "function" && node.closest("[hidden]"))) return false;
+      const closedDetails = typeof node.closest === "function" ? node.closest("details:not([open])") : null;
+      if (closedDetails && node.tagName !== "SUMMARY" && !node.closest("summary")) return false;
+      return typeof node.getClientRects === "function" ? node.getClientRects().length > 0 : true;
+    });
   }
 
   /**
@@ -193,15 +230,19 @@ export function overlayDomSource(): string {
     const rect = chipEl.getBoundingClientRect();
     const vw = viewportWidth();
     const vh = viewportHeight();
-    const popW = Math.min(POPOVER_WIDTH, vw - POPOVER_SIDE_MARGIN);
-    const measured = popupEl.offsetHeight;
-    const height = measured > 0 ? measured : POPOVER_FALLBACK_HEIGHT;
-    const popH = Math.min(height, Math.round(vh * POPOVER_MAX_HEIGHT_SHARE));
-    const left = Math.max(POPOVER_EDGE_MARGIN, Math.min(vw - popW - POPOVER_EDGE_MARGIN, Math.round(rect.left)));
+    const measuredW = popupEl.offsetWidth;
+    const popW = measuredW > 0 ? Math.min(measuredW, vw - POPOVER_SIDE_MARGIN) : Math.min(POPOVER_WIDTH, vw - POPOVER_SIDE_MARGIN);
+    const measuredH = popupEl.offsetHeight;
+    const height = measuredH > 0 ? measuredH : POPOVER_FALLBACK_HEIGHT;
+    const popH = Math.min(height, Math.max(120, vh - POPOVER_SIDE_MARGIN));
+    const maxLeft = Math.max(POPOVER_EDGE_MARGIN, vw - popW - POPOVER_EDGE_MARGIN);
+    const maxTop = Math.max(POPOVER_EDGE_MARGIN, vh - popH - POPOVER_EDGE_MARGIN);
+    const left = Math.max(POPOVER_EDGE_MARGIN, Math.min(maxLeft, Math.round(rect.left)));
     let top = Math.round(rect.bottom + POPOVER_ANCHOR_GAP);
     if (top + popH > vh - POPOVER_EDGE_MARGIN) {
-      top = Math.max(POPOVER_EDGE_MARGIN, Math.round(rect.top - popH - POPOVER_ANCHOR_GAP));
+      top = Math.round(rect.top - popH - POPOVER_ANCHOR_GAP);
     }
+    top = Math.max(POPOVER_EDGE_MARGIN, Math.min(maxTop, top));
     popupEl.style.left = left + "px";
     popupEl.style.top = top + "px";
   }
