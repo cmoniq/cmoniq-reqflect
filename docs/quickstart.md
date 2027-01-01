@@ -50,7 +50,7 @@ Paste this prompt into your coding agent so it installs `reqflect` and uses it t
 ```text
 Install @cmoniq/cmoniq-reqflect globally (`npm install -g @cmoniq/cmoniq-reqflect`).
 Verify it with `reqflect version`.
-When checking the specification behind a feature or proposing a requirement wording change, use `reqflect lookup <ID> --json` to inspect the full chain and `reqflect feedback <ID> --kind proposal --text "<new wording>" --reason "<why>"` to send the proposal to reqcoon for human decision.
+When checking the specification behind a feature or proposing a requirement wording change, use `reqflect lookup <ID> --json` to inspect the full chain and `reqflect feedback <ID> --kind proposal --text "<new wording>" --reason "<why>" --proposer "<your name>"` to send the proposal to reqcoon for human decision.
 ```
 
 ---
@@ -64,7 +64,8 @@ When checking the specification behind a feature or proposing a requirement word
 reqflect feedback SRQ-APP-001 \
   --kind proposal \
   --text "The service shall reject unsigned requests with HTTP 401." \
-  --reason "Clarifies status code for unauthenticated callers."
+  --reason "Clarifies status code for unauthenticated callers." \
+  --proposer "claude-code"
 
 # Record a human requirement review (requires developer login credentials)
 reqflect feedback SRQ-APP-001 --kind requirement --status accepted

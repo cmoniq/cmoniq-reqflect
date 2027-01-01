@@ -36,15 +36,6 @@ export function overlayFormsSource(): string {
   /** The status of an alignment review that finds the screen out of line with the requirement. */
   const VIOLATED_STATUS = "violated";
 
-  /**
-   * The statuses that need a reason.
-   *
-   * The rule is the rule of the server — a dispute needs the reason of the dispute
-   * (SRQ-REQ-068) — and the overlay keeps to it: a dispute carries the reason, every other
-   * status carries the note as a note.
-   */
-  const STATUSES_THAT_NEED_A_REASON = [DISPUTED_STATUS];
-
   /** The class of a form of the overlay — layout paired with lc-field controls. */
   const FORM_CLASS = "reqflect-form";
 
@@ -119,8 +110,8 @@ export function overlayFormsSource(): string {
   /**
    * Builds the form of a review of the wording of a requirement or of what the screen shows.
    *
-   * The note of the reader is the reason of a dispute and the observation of every other
-   * status, so that the server receives what the kind of the review expects.
+   * The note of the reader is the reason of a requirement review and the observation of an
+   * alignment review. An empty note stays out; the server refuses a dispute without a reason.
    */
   function reviewForm(ref, kind, choices, helpText, notePlaceholder, submitLabel, submit) {
     const form = element("form", FORM_CLASS);
@@ -155,8 +146,8 @@ export function overlayFormsSource(): string {
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       const payload = { kind: kind, target: ref, status: selectedValue };
-      if (kind === REQUIREMENT_REVIEW_KIND && STATUSES_THAT_NEED_A_REASON.includes(selectedValue)) payload.reason = note.value;
-      if (kind === ALIGNMENT_REVIEW_KIND) payload.note = note.value;
+      const written = note.value.trim();
+      if (written !== "") payload[kind === REQUIREMENT_REVIEW_KIND ? "reason" : "note"] = written;
       submit(payload, form, button);
     });
     return form;

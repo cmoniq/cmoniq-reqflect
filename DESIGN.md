@@ -16,6 +16,16 @@
   - *Inspect & judge:* Click `.lc-overlay-chip` (1 click) → click `Accept`/`Dispute` (or `Alignment` → `Fulfilled`/`Violated`) and submit (2nd click).
   - *Propose change:* Open chip → switch to `Propose` → click `Use current wording` → revise and submit.
 
+### Moments
+
+The steps and the recovery of each job are in [WORKFLOWS.md](./WORKFLOWS.md).
+
+| Moment | First look | Linked target | Quiet | Held back |
+|---|---|---|---|---|
+| **1. Look closer (popover)** | Wording of the requirement | Its chain | Close | File and check details |
+| **2. Judge or propose (forms)** | The two verdicts, or the new text | Note or reason, then save | The other tabs | File and check details |
+| **3. Refused or waiting** | The reason, in the form or the popover | `Retry`, or save again | Close | Forms, while nothing can be read |
+
 ## 4. Disclosure budget
 - **Always visible (Tier 1):** Quiet `.lc-overlay-chip` (mirror icon + `SRQ-...` ID) on each wrapped host region; once opened, lineage, SRQ wording, and primary verdict buttons stay immediately reachable without hunting.
 - **On-demand pane / drawer (Tier 2):** Portaled inspection popover with `Requirement`, `Alignment`, and `Propose` segmented tabs. Opening a second chip cleanly runs `closePopover()` on the first so only one popover and one listener set remain active.

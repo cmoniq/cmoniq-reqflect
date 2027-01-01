@@ -122,6 +122,18 @@ export function overlayDomSource(): string {
     return group;
   }
 
+  /** Builds the canonical Ligne Claire loading indicator while an async lookup is in flight. */
+  function renderLoadingState(label) {
+    const wrap = element("div", "lc-loading");
+    wrap.setAttribute("role", "status");
+    wrap.setAttribute("aria-live", "polite");
+    wrap.setAttribute("aria-busy", "true");
+    const icon = element("span", "lc-loading-icon");
+    icon.setAttribute("aria-hidden", "true");
+    wrap.append(icon, element("span", "lc-loading-label", label));
+    return wrap;
+  }
+
   /**
    * Builds the overview of a requirement: its lineage, its wording and its metadata.
    *

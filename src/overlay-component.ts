@@ -29,8 +29,26 @@ export function overlayComponentSource(): string {
   /** The icon of the head of the popover. */
   const HEADER_ICON = ${JSON.stringify(reqflectIconMarkup(HEADER_ICON_SIZE))};
 
+  /** The query parameter that auto-opens a matching requirement popover on page load. */
+  const REQFLECT_QUERY_PARAM = "reqflect";
+
   /** The currently open <reqflect-srq> instance so opening a second chip cleanly tears down the first. */
   let activeOverlay = null;
+
+  /** The requirement ref already auto-opened from ?reqflect=<SRQ-ID> on this page load. */
+  let autoOpenedRef = null;
+
+  /** Reads the optional ?reqflect=<SRQ-ID> deep-link query parameter from window.location. */
+  function requestedRefFromLocation() {
+    try {
+      const search = typeof window !== "undefined" && window.location ? window.location.search : "";
+      const value = new URLSearchParams(search || "").get(REQFLECT_QUERY_PARAM);
+      const trimmed = value ? value.trim() : "";
+      return trimmed || null;
+    } catch {
+      return null;
+    }
+  }
 
   /** Enables or disables every interactive control inside the review/proposal container. */
   function setActionsEnabled(container, enabled) {
@@ -150,6 +168,15 @@ export function overlayComponentSource(): string {
       } else {
         this.append(chip);
       }
+      const requested = requestedRefFromLocation();
+      if (requested && requested === ref && autoOpenedRef !== ref && !activeOverlay) {
+        autoOpenedRef = ref;
+        queueMicrotask(() => {
+          if (this.isConnected && this.getAttribute(REF_ATTRIBUTE) === ref && !this._popupEl && !activeOverlay) {
+            this.toggle(ref);
+          }
+        });
+      }
     }
 
     /**
@@ -265,7 +292,7 @@ export function overlayComponentSource(): string {
         actionsWrap.hidden = true;
         provenanceHost.replaceChildren();
         provenanceHost.hidden = true;
-        chainHost.replaceChildren(element("p", "lc-cell", "Loading requirement lineage..."));
+        chainHost.replaceChildren(renderLoadingState("Loading requirement lineage…"));
         reposition();
 
         readRequirement(ref)
@@ -323,8 +350,11 @@ export function overlayComponentSource(): string {
       if (submitBtn) submitBtn.disabled = true;
       try {
         const result = await sendFeedback(payload);
-        answer.setAttribute("data-tone", "good");
-        answer.textContent = "Saved (" + result.outcome + ").";
+        const waits = result.outcome === "queued";
+        answer.textContent = waits
+          ? "Not sent yet: it waits in the outbox of reqcoon and is sent when the service is back."
+          : "Saved.";
+        answer.setAttribute("data-tone", waits ? "warn" : "good");
       } catch (error) {
         answer.setAttribute("data-tone", "bad");
         answer.textContent = failureText(error, "the feedback of the overlay");

@@ -2,6 +2,20 @@
 
 All notable changes to `@cmoniq/cmoniq-reqflect` are documented in this file.
 
+## 0.5.1 - 2027-01-01
+
+### Changed
+
+- The web review overlay now shows a clean loading indicator while looking up a requirement instead of leaving stale text visible.
+
+### Fixed
+
+- Preserved the optional review note when accepting a requirement, reported clearly when a review or proposal waits in the offline outbox, and required a proposer identity on the command line when submitting wording proposals.
+
+### Documentation
+
+- Documented the proposer requirement for proposals and added documented user workflows (`WORKFLOWS.md`).
+
 ## 0.5.0 - 2026-12-28
 
 ### Changed

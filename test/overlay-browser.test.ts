@@ -56,6 +56,10 @@ function loadDesignSystemCss(): string {
 interface MockState {
   failMode: boolean
   requests: string[]
+  /** What the overlay handed over, oldest first. */
+  feedback?: Record<string, unknown>[]
+  /** What the server answers to a piece of feedback. */
+  outcome?: "stored" | "queued"
 }
 
 async function startFixtureServer(state: MockState): Promise<{ readonly server: Server; readonly url: string }> {
@@ -87,8 +91,9 @@ async function startFixtureServer(state: MockState): Promise<{ readonly server: 
 
   const server = createServer((req, res) => {
     const url = req.url ?? "/"
+    const pathname = new URL(url, "http://127.0.0.1").pathname
     state.requests.push(url)
-    if (url === "/") {
+    if (pathname === "/") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" })
       res.end(pageHtml)
       return
@@ -96,6 +101,17 @@ async function startFixtureServer(state: MockState): Promise<{ readonly server: 
     if (url === "/reqflect/overlay.js") {
       res.writeHead(200, { "content-type": "application/javascript; charset=utf-8" })
       res.end(script)
+      return
+    }
+    if (url === "/reqflect/feedback" && req.method === "POST") {
+      let body = ""
+      req.on("data", (chunk: Buffer) => { body += chunk.toString("utf8") })
+      req.on("end", () => {
+        const payload = JSON.parse(body) as Record<string, unknown>
+        state.feedback?.push(payload)
+        res.writeHead(200, { "content-type": "application/json" })
+        res.end(JSON.stringify({ outcome: state.outcome ?? "stored", kind: payload.kind, target: payload.target }))
+      })
       return
     }
     if (url === "/reqflect/srq/SRQ-RFL-001") {
@@ -120,7 +136,7 @@ async function startFixtureServer(state: MockState): Promise<{ readonly server: 
       res.writeHead(200, { "content-type": "application/json" })
       res.end(JSON.stringify({
         id: "SRQ-HRN-136",
-        project: "simon-workbench",
+        project: "my-workspace",
         title: "Component judgement pipeline before UI use",
         requirement: "Every shared UI component is defined in components.css, documented in components.md, and staged in preview.html before a tool renders it.",
         docState: "aligned",
@@ -129,7 +145,7 @@ async function startFixtureServer(state: MockState): Promise<{ readonly server: 
         chain: {
           prqs: [
             { id: "PRQ-HRN-001", title: "All code for personal projects follows one governed design system" },
-            { id: "PRQ-HRN-002", title: "Every visual part is judged by Simon in preview" },
+            { id: "PRQ-HRN-002", title: "Every visual part is judged by the developer in preview" },
           ],
           epics: [
             { id: "EPI-HRN-010", title: "Unified Ligne Claire web-UI component pipeline" },
@@ -293,7 +309,7 @@ reqflectTest("TST-RFL-004", ["SRQ-RFL-001", "SRQ-RFL-005"], "popover repositions
       const srq = document.querySelector<HTMLElement>(".reqflect-popover-layout .reqflect-title-row .lc-mono")!.getBoundingClientRect()
       const closeBtn = document.querySelector<HTMLElement>('.reqflect-popover-layout .lc-panel-head button[aria-label="Close reqflect popover"]')!.getBoundingClientRect()
       return {
-        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         left: Math.round(pop.left),
         rightGap: Math.round(window.innerWidth - pop.right),
         top: Math.round(pop.top),
@@ -301,7 +317,7 @@ reqflectTest("TST-RFL-004", ["SRQ-RFL-001", "SRQ-RFL-005"], "popover repositions
         sameHeaderRow: Math.abs(srq.top + srq.height / 2 - (closeBtn.top + closeBtn.height / 2)) < 16,
       }
     })
-    assert.equal(resizeMetrics.overflow, 0, "0px horizontal overflow after resize to 375x812")
+    assert.ok(resizeMetrics.overflow <= 0, `0px horizontal overflow after resize to 375x812 (overflow=${resizeMetrics.overflow}px)`)
     assert.ok(resizeMetrics.left >= 11 && resizeMetrics.rightGap >= 11, `popover clamped inside 12px horizontal edges (left=${resizeMetrics.left}, rightGap=${resizeMetrics.rightGap})`)
     assert.ok(resizeMetrics.top >= 11 && resizeMetrics.bottomGap >= 11, `popover clamped inside 12px vertical edges after scroll (top=${resizeMetrics.top}, bottomGap=${resizeMetrics.bottomGap})`)
     assert.equal(resizeMetrics.sameHeaderRow, true, "close button stays on the same single header row at 375px")
@@ -346,6 +362,83 @@ reqflectTest("TST-RFL-004", ["SRQ-RFL-001", "SRQ-RFL-005"], "popover repositions
     assert.equal(await page.locator(".reqflect-popover-layout").count(), 0)
     assert.equal(await errChip.evaluate((el: Element) => document.activeElement === el), true, "outside click restores focus to originating chip")
     assert.deepEqual(await page.evaluate(() => (window as any).__listenerCounts), { docClick: 0, docKey: 0, winResize: 0, winScroll: 0 }, "zero leaked listeners after outside click")
+
+    await context.close()
+  } finally {
+    await browser?.close()
+    await new Promise<void>((resolveClose) => server.close(() => resolveClose()))
+  }
+})
+
+reqflectTest("TST-RFL-004", ["SRQ-RFL-001"], "URL query ?reqflect=<SRQ-ID> auto-opens matching popover once on page load", async () => {
+  const pw = await loadPlaywright()
+  if (!pw) return
+  const state: MockState = { failMode: false, requests: [] }
+  const { server, url } = await startFixtureServer(state)
+  let browser: Awaited<ReturnType<PlaywrightLike["chromium"]["launch"]>> | undefined
+  try {
+    try {
+      browser = await pw.chromium.launch({ args: ["--no-sandbox"] })
+    } catch {
+      return
+    }
+    const context = await browser.newContext({ viewport: { width: 520, height: 840 } })
+    const page = await context.newPage()
+
+    await page.goto(`${url}/?reqflect=SRQ-HRN-136`)
+    await page.locator(".reqflect-popover-layout .lc-quote").waitFor()
+
+    const titleText = await page.locator(".reqflect-popover-layout .reqflect-title-row .lc-mono").textContent()
+    assert.equal(titleText?.trim(), "SRQ-HRN-136")
+    const quoteText = await page.locator(".reqflect-popover-layout .lc-quote").textContent()
+    assert.match(quoteText ?? "", /Every shared UI component is defined in components\.css/)
+
+    // Closing with Escape tears down cleanly without auto-reopening.
+    await page.keyboard.press("Escape")
+    assert.equal(await page.locator(".reqflect-popover-layout").count(), 0)
+
+    await context.close()
+  } finally {
+    await browser?.close()
+    await new Promise<void>((resolveClose) => server.close(() => resolveClose()))
+  }
+})
+
+reqflectTest("TST-RFL-004", ["SRQ-RFL-005", "SRQ-RFL-012"], "WF-RFL-01: an accepted review keeps its note, and the answer says whether the review arrived or waits", async () => {
+  const pw = await loadPlaywright()
+  if (!pw) return
+  const state: MockState = { failMode: false, requests: [], feedback: [], outcome: "stored" }
+  const { server, url } = await startFixtureServer(state)
+  let browser: Awaited<ReturnType<PlaywrightLike["chromium"]["launch"]>> | undefined
+  try {
+    try {
+      browser = await pw.chromium.launch({ args: ["--no-sandbox"] })
+    } catch {
+      return
+    }
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    const page = await context.newPage()
+    await page.goto(url)
+    await page.locator("#card-self > .lc-overlay-chip").click()
+    await page.locator(".reqflect-popover-layout .lc-quote").waitFor()
+    const form = page.locator(".reqflect-popover-layout form:visible")
+    const answer = form.locator("[data-tone]")
+
+    await form.locator("textarea").fill("Fits, but name the popover.")
+    await form.locator('button[type="submit"]').click()
+    await answer.waitFor()
+    assert.deepEqual(state.feedback, [
+      { kind: "human-requirement-review", target: "SRQ-RFL-001", status: "accepted", reason: "Fits, but name the popover." },
+    ])
+    assert.equal(await answer.textContent(), "Saved.")
+
+    // An empty note stays out, and a record in the outbox does not count as arrived.
+    state.outcome = "queued"
+    await form.locator("textarea").fill("  ")
+    await form.locator('button[type="submit"]').click()
+    await answer.waitFor()
+    assert.deepEqual(state.feedback?.[1], { kind: "human-requirement-review", target: "SRQ-RFL-001", status: "accepted" })
+    assert.match(String(await answer.textContent()), /^Not sent yet: .*outbox of reqcoon.*sent when the service is back\.$/)
 
     await context.close()
   } finally {

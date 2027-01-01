@@ -2,13 +2,13 @@
 title: "System requirements — reqflect"
 draft_state: ai-generated
 verified: 2026-12-04
-ai_reason: "Written from the rows that Simon approved on 2026-12-04, but not yet reviewed as a page."
+ai_reason: "Written from the rows that the developer approved on 2026-12-04, but not yet reviewed as a page."
 ---
 
 # System requirements — reqflect (`reqflect`)
 
-These rows say what Simon wants, **also when it is not built yet**. They cover expected usage and
-common failures rather than rare edge failures. Simon approved them on 2026-12-04.
+These rows say what the developer wants, **also when it is not built yet**. They cover expected usage and
+common failures rather than rare edge failures. The developer approved them on 2026-12-04.
 
 **`implemented`** means completely built, but with missing or incomplete proof. **`violated`** means
 built in a way that breaks the row. **`open`** means not built, also when that is not confirmed.

@@ -1,7 +1,8 @@
-import { spawnSync } from "node:child_process"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
+import { spawnSyncCommand } from "@cmoniq/cmoniq-config"
+import { connectTo } from "@cmoniq/cmoniq-logging"
 import { resolveReqflectSettings } from "./config.js"
 import { parseJson, readNumber, readRecord, readString } from "./json.js"
 import { openBoundary } from "./logging/boundary.js"
@@ -133,6 +134,7 @@ export async function deliverRecord(
   const boundary = openBoundary("records_put", ["endpoint", "record_id"] as const)
   let response: Response
   try {
+    connectTo("reqcoon", "http")
     response = await fetchImpl(`${connection.endpoint}/records/putRecord`, {
       method: "POST",
       headers: {
@@ -212,7 +214,8 @@ export function queueRecordInReqcoon(
     const args = ["record-audit", "--system", options.system, "--records-file", file, "--json"]
     if (options.root) args.push("--root", options.root)
     const call = reqcoonInvocation(resolveReqcoonBinary(options.reqcoonBin, options.env), args)
-    const result = spawnSync(call.command, [...call.args], {
+    connectTo("reqcoon", "cli")
+    const result = spawnSyncCommand(call.command, [...call.args], {
       encoding: "utf8",
       cwd: options.root,
       env: options.env ? { ...process.env, ...options.env } : undefined,

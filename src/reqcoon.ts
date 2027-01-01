@@ -1,7 +1,8 @@
-import { spawnSync } from "node:child_process"
 import { accessSync, constants, existsSync } from "node:fs"
 import { dirname, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
+import { spawnSyncCommand } from "@cmoniq/cmoniq-config"
+import { connectTo } from "@cmoniq/cmoniq-logging"
 import { REQCOON_BIN_ENV, resolveReqflectSettings } from "./config.js"
 
 /**
@@ -80,11 +81,19 @@ export function resolveReqcoonBinary(explicit?: string, env: NodeJS.ProcessEnv =
   const candidates = reqcoonCandidates(explicit, env)
   for (const candidate of candidates) {
     if (candidate === "reqcoon") {
-      const found = spawnSync("reqcoon", ["version"], {
-        encoding: "utf8",
-        timeout: DEFAULT_TIMEOUT_MS,
-      })
-      if (!found.error && found.status === 0) return "reqcoon"
+      try {
+        const found = spawnSyncCommand("reqcoon", ["version"], {
+          encoding: "utf8",
+          timeout: DEFAULT_TIMEOUT_MS,
+          env,
+        })
+        if (!found.error && found.status === 0) {
+          connectTo("reqcoon", "cli")
+          return "reqcoon"
+        }
+      } catch {
+        // Treat refused command resolution as absent and keep searching.
+      }
       continue
     }
     if (existsSync(candidate)) return candidate
@@ -108,7 +117,7 @@ export interface ReqcoonInvocation {
  * runs it — the program is the same either way.
  */
 export function reqcoonInvocation(bin: string, args: readonly string[]): ReqcoonInvocation {
-  if (bin.endsWith(".js") && !isExecutable(bin)) {
+  if (bin.endsWith(".js") && (process.platform === "win32" || !isExecutable(bin))) {
     return { command: process.execPath, args: [bin, ...args] }
   }
   return { command: bin, args: [...args] }
@@ -128,7 +137,8 @@ function isExecutable(path: string): boolean {
 export function runReqcoon(args: readonly string[], options: ReqcoonOptions = {}): ReqcoonRun {
   const bin = resolveReqcoonBinary(options.reqcoonBin, options.env)
   const call = reqcoonInvocation(bin, args)
-  const result = spawnSync(call.command, [...call.args], {
+  connectTo("reqcoon", "cli")
+  const result = spawnSyncCommand(call.command, [...call.args], {
     encoding: "utf8",
     timeout: DEFAULT_TIMEOUT_MS,
     cwd: options.root,

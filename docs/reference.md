@@ -31,7 +31,7 @@ reqflect <command> [options]
 | `reqflect telemetry` | `[status\|preview\|enable\|mute\|disable\|reset-id] [--json]` / `feedback [--rating 1-5] [--category <cat>] [--summary <text>] [--origin human\|agent_assisted] [--dry-run\|--send] [--json]` | Inspect, preview, toggle optional anonymous telemetry (`dailyPulse` defaults to off) or preview/send redacted voluntary product feedback while keeping `reqflect feedback` for requirement reviews |
 | `reqflect lookup <ID...>` | `[--json] [--root <dir>]` | Fetch a requirement and its full `VIS → PRQ → UC → SRQ` chain from `reqcoon` |
 | `reqflect annotate <ID...>` | `[--root <dir>]` | Write governing requirement summaries to `stderr` only (keeps `stdout` pipe-safe) |
-| `reqflect feedback <target>` | `--kind <requirement\|alignment\|proposal>` (`--status <accepted\|disputed\|fulfilled\|violated>`, `--text <text>`, `--reason <text>`, `--note <text>`, `--proposer <name>`) | Send a human review or wording proposal to `reqcoon`'s records service or local outbox |
+| `reqflect feedback <target>` | `--kind <requirement\|alignment\|proposal>` (`--status <accepted\|disputed\|fulfilled\|violated>`, `--text <text>`, `--reason <text>`, `--note <text>`, `--proposer <name>`, required for a `proposal`) | Send a human review or wording proposal to `reqcoon`'s records service or local outbox |
 | `reqflect overlay` | — | Print the standalone `<reqflect-srq>` web component JavaScript |
 | `reqflect version` | `--version` / `-V` | Print the package version from `package.json` |
 | `reqflect help` | `--help` / `-h` | Print the usage of the tool or of one of its commands (supported at every level) |

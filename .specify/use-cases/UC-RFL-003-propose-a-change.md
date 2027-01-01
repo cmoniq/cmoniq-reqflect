@@ -2,7 +2,7 @@
 title: "UC-RFL-003 — Propose a change"
 draft_state: ai-generated
 verified: 2026-12-04
-ai_reason: "Written from the rows that Simon approved on 2026-12-04, but not yet reviewed as a page."
+ai_reason: "Written from the rows that the developer approved on 2026-12-04, but not yet reviewed as a page."
 ---
 
 # UC-RFL-003 — Propose a change

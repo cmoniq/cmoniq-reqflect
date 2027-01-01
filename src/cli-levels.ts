@@ -59,7 +59,7 @@ Options:
   --reason <text>        the reason of the verdict, or of the proposal
   --note <text>          the note of an alignment review
   --text <text>          the exact new text of a proposal
-  --proposer <name>      who proposes the change
+  --proposer <name>      who proposes the change (a proposal needs it)
   --json                 the answer as JSON`
 
 /** The kinds of feedback that the command line names. */

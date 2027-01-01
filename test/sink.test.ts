@@ -13,7 +13,7 @@ import { reqflectTest } from "./tst-id.js"
  * Reqcoon (SRQ-RFL-012).
  */
 
-reqflectTest("TST-RFL-003", ["SRQ-RFL-005", "SRQ-RFL-007", "SRQ-RFL-012"], "queues a review in the outbox of Reqcoon while the service is away", async () => {
+reqflectTest("TST-RFL-003", ["SRQ-RFL-005", "SRQ-RFL-007", "SRQ-RFL-012"], "queues a review in the outbox of Reqcoon while the service is away (WF-RFL-01)", async () => {
   const workspace = fakeWorkspace({ clients: ["developer"] })
   try {
     const sink = feedbackSink({ ...workspace.options, env: workspace.env })
@@ -64,7 +64,7 @@ reqflectTest("TST-RFL-003", ["SRQ-RFL-005", "SRQ-RFL-007"], "carries the hashes 
   }
 })
 
-reqflectTest("TST-RFL-003", ["SRQ-RFL-008", "SRQ-RFL-009", "SRQ-RFL-011"], "hands a proposal over with the facts and the new hash", async () => {
+reqflectTest("TST-RFL-003", ["SRQ-RFL-008", "SRQ-RFL-009", "SRQ-RFL-011"], "hands a proposal over with the facts and the new hash (WF-RFL-02)", async () => {
   const workspace = fakeWorkspace({ clients: ["agents"] })
   try {
     const sink = feedbackSink({ ...workspace.options, env: workspace.env })

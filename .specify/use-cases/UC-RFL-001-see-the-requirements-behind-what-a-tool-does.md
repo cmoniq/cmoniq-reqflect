@@ -2,7 +2,7 @@
 title: "UC-RFL-001 — See the requirements behind what a tool does"
 draft_state: ai-generated
 verified: 2026-12-04
-ai_reason: "Written from the rows that Simon approved on 2026-12-04, but not yet reviewed as a page."
+ai_reason: "Written from the rows that the developer approved on 2026-12-04, but not yet reviewed as a page."
 ---
 
 # UC-RFL-001 — See the requirements behind what a tool does

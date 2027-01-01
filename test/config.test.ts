@@ -298,6 +298,31 @@ reqflectTest("TST-RFL-023", ["SRQ-RFL-004", "SRQ-RFL-014"], "reqflect feedback s
   }
 })
 
+reqflectTest("TST-RFL-003", ["SRQ-RFL-008"], "WF-RFL-02: a proposal on the command line names its proposer, and never takes the name of the login", async () => {
+  const workspace = fakeWorkspace({ clients: ["developer", "agents"] })
+  try {
+    const { runCliProgram } = await import("./fixture/cli-runner.js")
+    const propose = (...more: string[]) =>
+      runCliProgram(
+        ["feedback", FAKE_SRQ_ID, "--kind", "proposal", "--text", "The tool shall show it.", "--reason", "shorter", ...more, "--root", workspace.root, "--reqcoon-bin", workspace.reqcoonBin],
+        workspace.env,
+      )
+
+    for (const refused of [propose(), propose("--proposer", " ")]) {
+      assert.equal(refused.code, 2)
+      assert.match(refused.stderr, /who proposes the change/)
+      assert.match(refused.stderr, /--proposer <name>/)
+    }
+    assert.equal(workspace.outbox().length, 0, "a refused proposal must not reach the outbox")
+
+    const named = propose("--proposer", "claude-code")
+    assert.equal(named.code, 0, named.stderr)
+    assert.equal(workspace.outbox()[0].record.proposer, "claude-code")
+  } finally {
+    workspace.cleanup()
+  }
+})
+
 reqflectTest("TST-RFL-023", ["SRQ-RFL-014"], "reqflect feedback refuses before invoking feedbackSink.submit when disabled", async () => {
   const workspace = fakeWorkspace({ clients: ["developer"] })
   const origOut = process.stdout.write

@@ -2,7 +2,7 @@
 title: "PRQ-RFL-001 — Requirements can be seen and reviewed where they are used"
 draft_state: ai-generated
 verified: 2026-12-04
-ai_reason: "Written from the rows that Simon approved on 2026-12-04, but not yet reviewed as a page."
+ai_reason: "Written from the rows that the developer approved on 2026-12-04, but not yet reviewed as a page."
 ---
 
 # PRQ-RFL-001 — Requirements can be seen and reviewed where they are used

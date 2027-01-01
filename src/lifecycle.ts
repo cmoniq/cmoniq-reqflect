@@ -6,9 +6,16 @@ import { dirname } from "node:path"
 import {
   cmoniqToolsPath,
   readCmoniqToolsRegistry,
+  readConnectionData,
+  readMapExtension,
   removeCmoniqToolEntry,
   upsertCmoniqToolEntry,
 } from "@cmoniq/cmoniq-config"
+import {
+  formatDoctorConnectionLines,
+  inspectDoctorConnections,
+  type DoctorConnectionsReport,
+} from "@cmoniq/cmoniq-map"
 import {
   REQFLECT_TOOL_NAME,
   readReqflectConfig,
@@ -70,6 +77,7 @@ export interface ReqflectDoctorResult {
   readonly registryPath: string
   readonly telemetry: { readonly dailyPulse: boolean; readonly checkIns: boolean }
   readonly checks: readonly ReqflectDoctorCheck[]
+  readonly connections: DoctorConnectionsReport
 }
 
 /** Structured result of `reqflect uninstall`. */
@@ -215,6 +223,11 @@ export function runReqflectDoctor(options: {
     registryPath,
     telemetry: readReqflectTelemetryStatus(env),
     checks,
+    connections: inspectDoctorConnections(
+      REQFLECT_TOOL_NAME,
+      () => readConnectionData(env),
+      () => readMapExtension(env),
+    ),
   }
 }
 
@@ -275,7 +288,9 @@ function checkSkillsDoctor(configPath: string, env: NodeJS.ProcessEnv): Reqflect
 
 /** Render human-readable output for `reqflect doctor`. */
 export function renderReqflectDoctor(result: ReqflectDoctorResult): string {
-  return result.checks
-    .map((check) => `${check.ok ? "ok  " : "FAIL"} ${check.name}: ${check.detail}${check.remediation ? ` -> ${check.remediation}` : ""}`)
-    .join("\n")
+  const lines = result.checks.map(
+    (check) => `${check.ok ? "ok  " : "FAIL"} ${check.name}: ${check.detail}${check.remediation ? ` -> ${check.remediation}` : ""}`,
+  )
+  for (const line of formatDoctorConnectionLines(result.connections)) lines.push(`map  ${line}`)
+  return lines.join("\n")
 }

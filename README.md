@@ -34,7 +34,7 @@
 
 <!-- generated: public-kit.readme-glance -->
 - **Why** — Stdout stays pipe-safe · Transport-agnostic HTTP handler & web component · Durable offline handoff to `reqcoon` · One ecosystem config & clean kill-switch → [more](#why-reqflect)
-- **Better with** — <img src="./assets/companions/reqcoon.svg" alt="" width="20" height="20" align="absmiddle" /> reqcoon · <img src="./assets/companions/rattorney.svg" alt="" width="20" height="20" align="absmiddle" /> rattorney · <img src="./assets/companions/tracehound.svg" alt="" width="20" height="20" align="absmiddle" /> tracehound → [gains](#better-with-cmoniq)
+- **Better with** — <img src="./assets/companions/reqcoon.svg" alt="" width="20" height="20" align="absmiddle" /> reqcoon · <img src="./assets/companions/tracehound.svg" alt="" width="20" height="20" align="absmiddle" /> tracehound → [gains](#better-with-cmoniq)
 - **Start** — `npm install -g @cmoniq/cmoniq-reqflect` then `reqflect lookup SRQ-APP-001 --json` → [Get Started](#get-started)
 - **Surface** — `reqflect init [--yes] [--force] [--json]` · `reqflect update [--json]` · `reqflect doctor [--json]` · `reqflect uninstall [--purge] [--json]` · `reqflect lookup <ID...> [--json]` · `reqflect annotate <ID...>` · `reqflect feedback <target> --kind <kind> ...` · `reqflect overlay` · `reqflect version` / `help` · `GET /reqflect/overlay.js` · `GET /reqflect/srq/:id` · `POST /reqflect/feedback` → [Interface Surface](#interface-surface)
 <!-- /generated -->
@@ -67,12 +67,12 @@ WITH reqflect — requirements surfaced right where the work happens:
 <!-- generated: public-kit.readme-companions -->
 ## Better with Cmoniq
 
-reqflect runs on its own. Each tool below adds a gain when it runs next to it.
+reqflect works alone. Each tool below adds a gain when used together with reqflect.
 
 <details>
-<summary><img src="./assets/companions/reqcoon.svg" alt="" width="20" height="20" align="absmiddle" />&nbsp; <strong>+ reqcoon</strong> — Resolve full VIS → PRQ → UC → SRQ requirement chains and store human reviews and wording proposals durably.</summary>
+<summary><img src="./assets/companions/reqcoon.svg" alt="" width="20" height="20" align="absmiddle" />&nbsp; <strong>+ reqcoon</strong> — reqcoon supplies the requirements that reqflect shows, and keeps your reviews and proposals. When the records service is offline, reviews and proposals wait and are handed over later.</summary>
 
-reqflect holds no requirement store of its own: it reads chains from reqcoon and hands human requirement reviews, alignment reviews, and change proposals to reqcoon's records service or local outbox.
+reqflect stores no requirements. reqflect reads the requirements from reqcoon and hands your reviews and proposals to reqcoon.
 
 ```bash
 npm install -g @cmoniq/cmoniq-reqcoon
@@ -83,23 +83,9 @@ npm install -g @cmoniq/cmoniq-reqcoon
 </details>
 
 <details>
-<summary><img src="./assets/companions/rattorney.svg" alt="" width="20" height="20" align="absmiddle" />&nbsp; <strong>+ rattorney</strong> — Embed the reqflect HTTP handler and web overlay inside rattorney's UI to inspect and review governing requirements in place.</summary>
+<summary><img src="./assets/companions/tracehound.svg" alt="" width="20" height="20" align="absmiddle" />&nbsp; <strong>+ tracehound</strong> — See what reqflect looked up and whether your reviews arrived.</summary>
 
-reqflect's transport-agnostic HTTP handler mounts cleanly under any host prefix without disturbing non-reqflect routes, exposing X-Reqflect-Srqs headers and the reqflect-srq overlay chip.
-
-```bash
-npm install -g @cmoniq/cmoniq-rattorney
-rattorney init --yes
-```
-
-→ [github.com/cmoniq/cmoniq-rattorney](https://github.com/cmoniq/cmoniq-rattorney)
-
-</details>
-
-<details>
-<summary><img src="./assets/companions/tracehound.svg" alt="" width="20" height="20" align="absmiddle" />&nbsp; <strong>+ tracehound</strong> — Inspect reqflect lookup, records-delivery, and outbox-queue archives read-only.</summary>
-
-reqflect logs every boundary event (reqcoon_show, reqcoon_report, records_put, outbox_queue) and refusal through cmon-logging for read-only cross-tool inspection in tracehound.
+reqflect logs every lookup, every review handed over and every refusal. tracehound reads the log.
 
 ```bash
 npm install -g @cmoniq/cmoniq-tracehound
@@ -109,6 +95,12 @@ tracehound problems --program reqflect --json
 → [github.com/cmoniq/cmoniq-tracehound](https://github.com/cmoniq/cmoniq-tracehound)
 
 </details>
+
+**Shared with other Cmoniq tools:**
+
+- **A guide for your agent** (rizzstructions): Your agent gets the guide to the tool when the work calls for the tool. You install no extra skill.
+- **Details of a run** (tracehound): Hunt down the details of a run of the tool: logged steps, warnings and refusals, in order.
+- **Setup and updates** (wotter): wotter installs, updates and checks the tool for you, and shows you every step first.
 
 <sub>All Cmoniq tools: <a href="https://cmoniq.eu">cmoniq.eu</a></sub>
 <!-- /generated -->
@@ -121,7 +113,7 @@ Requires **Node.js >= 22** and `@cmoniq/cmoniq-reqcoon` installed on your machin
 npm install -g @cmoniq/cmoniq-reqflect                                   # 1. Install reqflect globally
 reqflect lookup SRQ-APP-001 --json                                       # 2. Fetch requirement + full chain
 reqflect annotate SRQ-APP-001                                            # 3. Print governing notes to stderr
-reqflect feedback SRQ-APP-001 --kind proposal --text "..." --reason "..." # 4. Hand a wording proposal to reqcoon
+reqflect feedback SRQ-APP-001 --kind proposal --text "..." --reason "..." --proposer "<you>" # 4. Hand a wording proposal to reqcoon
 ```
 
 > [!TIP]

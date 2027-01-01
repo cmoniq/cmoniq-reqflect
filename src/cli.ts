@@ -261,6 +261,17 @@ async function runCommand(
         }
         return EXIT_FAILED
       }
+      // Without a name, the sink would record the owner of the login, although an agent may
+      // have written the proposal (SRQ-RFL-008).
+      if (kind === "proposal" && (typeof options.proposer !== "string" || options.proposer.trim() === "")) {
+        return refuse(
+          usageRefusal(
+            "the command feedback",
+            "a proposal on the command line has to say who proposes the change.",
+            `reqflect feedback ${target} --kind proposal --text <text> --reason <text> --proposer <name>`,
+          ),
+        )
+      }
       const payload: FeedbackPayload = {
         kind,
         target,

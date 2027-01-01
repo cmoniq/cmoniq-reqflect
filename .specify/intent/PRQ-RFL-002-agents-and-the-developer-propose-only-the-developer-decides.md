@@ -2,7 +2,7 @@
 title: "PRQ-RFL-002 — Agents and the developer propose, only the developer decides"
 draft_state: ai-generated
 verified: 2026-12-04
-ai_reason: "Written from the rows that Simon approved on 2026-12-04, but not yet reviewed as a page."
+ai_reason: "Written from the rows that the developer approved on 2026-12-04, but not yet reviewed as a page."
 ---
 
 # PRQ-RFL-002 — Agents and the developer propose, only the developer decides
@@ -23,6 +23,6 @@ and blocks nothing.
 ## Scope
 
 **In scope:** proposals of new text for a product requirement, an epic, a use case or a system
-requirement. **Out of scope:** deciding them (reqcoon, UC-REQ-003); carrying them out (later, Marvin);
-actions that agents propose, such as messages or calendar entries (Simon, 2026-12-04: *"the proposed
+requirement. **Out of scope:** deciding them (reqcoon, UC-REQ-003); carrying them out (later, automated execution);
+actions that agents propose, such as messages or calendar entries (the developer, 2026-12-04: *"the proposed
 agent actions are a completely different issue"*).

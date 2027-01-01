@@ -2,7 +2,7 @@
 title: "UC-RFL-002 — Review a requirement where it is used"
 draft_state: ai-generated
 verified: 2026-12-04
-ai_reason: "Written from the rows that Simon approved on 2026-12-04, but not yet reviewed as a page."
+ai_reason: "Written from the rows that the developer approved on 2026-12-04, but not yet reviewed as a page."
 ---
 
 # UC-RFL-002 — Review a requirement where it is used
